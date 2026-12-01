@@ -1,5 +1,5 @@
 // Doğalgaz Faturam: önce ağ, ağ yoksa önbellek (çevrimdışı açılış için)
-const CACHE = "dogalgaz-v2";
+const CACHE = "dogalgaz-v3";
 const FILES = ["dogalgaz.html", "dogalgaz.webmanifest", "dogalgaz-192.png", "dogalgaz-512.png", "dogalgaz-180.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("dogalgaz-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
