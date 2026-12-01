@@ -88,6 +88,9 @@ main{margin-top:-52px;padding-bottom:36px;padding-left:max(12px,env(safe-area-in
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
 .foot{font-size:14px;color:var(--ink2);padding:0 6px}
 .foot p{margin:0 0 6px}
+.news{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--oks);color:var(--ink);font-size:14px;margin-bottom:10px}
+.news b{color:var(--ok)}
+.news button{margin-left:auto;border:0;background:transparent;color:var(--ink2);font-size:20px;padding:0 6px;min-height:0}
 .warn{padding:10px 14px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:14px;margin-bottom:10px}
 details{background:var(--card);border-radius:14px;margin-top:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 summary{cursor:pointer;font:700 16px Manrope,sans-serif;padding:15px 18px;min-height:48px}
@@ -142,6 +145,7 @@ button.pri{background:var(--band);color:#fff;border-color:var(--band)}
 
   <div class="card install" id="install" hidden><img src="dogalgaz-192.png" alt=""><div><b>Uygulama olarak ekle</b><span id="insTxt">Ana ekrandan tek dokunuşla açılır, internet olmadan da çalışır.</span></div><button class="pri" id="insBtn" type="button" hidden>Ekle</button><button class="x" id="insX" type="button" aria-label="Kapat">×</button></div>
 
+  <div class="news" id="news" hidden></div>
   <div id="warns"></div>
 
   <div class="tiles">
@@ -203,7 +207,12 @@ const KAT_EMB={"GÜMÜŞHANE":{"2021-09":[0.87009,9069.508],"2021-10":[0.88806,9
 const KAT_URLS=["https://raw.githubusercontent.com/Trend7Mark/d38e-pano/main/dogalgaz-katsayi.json","dogalgaz-katsayi.json"];
 let KT={iller:KAT_EMB,guncellendi:null,kaynak:"gömülü"};
 try{const c=JSON.parse(localStorage.getItem("dg-katsayi")||"null");if(c&&c.iller)KT=c}catch(e){}
-async function katYukle(){for(const u of KAT_URLS){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)continue;const j=await r.json();if(!j||!j.iller||!j.iller["GÜMÜŞHANE"])continue;KT=j;try{localStorage.setItem("dg-katsayi",JSON.stringify(j))}catch(e){}calc();return}catch(e){}}}
+const sonAy=il=>{const t=katTab(il);return t?Object.keys(t).sort().pop():null};
+const ayAd=k=>k?AYLAR[+k.slice(5)-1]+" "+k.slice(0,4):"—";
+function haber(){let gor=null;try{gor=localStorage.getItem("dg-kat-gor")}catch(e){}const son=sonAy(S.il);
+  if(son&&gor&&son>gor){const n=$("news");n.innerHTML=`<span><b>Yeni katsayılar geldi.</b> Aksa ${esc(ayAd(son))} değerlerini yayınladı; hesap otomatik güncellendi.</span><button type="button" aria-label="Kapat">×</button>`;n.hidden=false;n.querySelector("button").onclick=()=>{n.hidden=true;try{localStorage.setItem("dg-kat-gor",son)}catch(e){}}}
+  else if(son&&!gor){try{localStorage.setItem("dg-kat-gor",son)}catch(e){}}}
+async function katYukle(){for(const u of KAT_URLS){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)continue;const j=await r.json();if(!j||!j.iller||!j.iller["GÜMÜŞHANE"])continue;KT=j;try{localStorage.setItem("dg-katsayi",JSON.stringify(j))}catch(e){}calc();break}catch(e){}}haber()}
 const katTab=il=>(KT.iller&&KT.iller[il])||KAT_EMB[il]||null;
 function katAy(il,y,m){const t=katTab(il);if(!t)return null;for(let yy=y;yy>=y-6;yy--){const v=t[yy+"-"+String(m+1).padStart(2,"0")];if(v)return v[0]}return null}
 function ofidOrt(il){const t=katTab(il);if(!t)return null;const ks=Object.keys(t).sort().slice(-12);if(!ks.length)return null;return Math.round(ks.reduce((x,k)=>x+t[k][1],0)/ks.length*10)/10}
@@ -296,7 +305,7 @@ function calc(){
   $("rows2").innerHTML=R2.map(r=>`<div><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("");
   let ft="";
   if(Number.isFinite(gm)&&gm>0){const full=r2(kwh*gm);ft+=`<p>Desteksiz bedel yaklaşık ${esc(f(full))} TL; devlet desteği yaklaşık ${esc(f(Math.max(0,full-fat)))} TL.</p>`}
-  ft+=`<p>Katsayılar Aksa’nın resmi tablosundan`+(KT.guncellendi?` (güncelleme ${esc(fd(pd(KT.guncellendi)||new Date()))})`:"")+` otomatik alınır. Gerçek fatura genelde %1–2 farklı çıkabilir.</p>`;
+  ft+=`<p>Katsayılar Aksa’nın resmi tablosundan otomatik alınır: <b>${esc(ayAd(sonAy(S.il)))}</b> ayına kadar yayınlandı`+(KT.guncellendi?`, son yenilenme ${esc(fd(pd(KT.guncellendi)||new Date()))}`:"")+`. Gerçek fatura genelde %1–2 farklı çıkabilir.</p>`;
   $("foot").innerHTML=ft;
   last={son:S.son,sonTarih:S.sonTarih,yNow};
 }
