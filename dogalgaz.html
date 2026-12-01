@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,164 +15,199 @@
 <title>Doğalgaz Fatura Hesabı</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-/* VOICE everyday money tool, calm
-   IDEA a banking app's account screen: one balance, one progress bar, grouped rows
-   PICTURE the estimated bill as the balance figure with a limit bar beneath
-   COLOUR iOS grouped grey ground, white cards, navy accent, red only past the limit
+/* VOICE everyday money app, friendly
+   IDEA a modern fintech app home screen: a coloured card holding this month's bill, then tidy tiles and lists
+   PICTURE the blue bill card with a limit ring beside the amount
+   COLOUR soft blue-grey ground, deep blue card gradient, green under the limit, red over it
    TYPE system UI (SF on iPhone) with Inter fallback
-   LAYOUT single 520px column: nav, balance card, reading rows, bill rows, folded details */
-:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--ink2:#6e6e73;--sep:#e3e3e8;--acc:#0b3b8c;--accs:rgba(11,59,140,.09);--track:#e8ebf2;--bad:#d1302a;--bads:rgba(209,48,42,.1);--ok:#1c7c3c;--oks:rgba(28,124,60,.1);--warn:#8a5a00;--warnbg:#fff4d6;--nav:rgba(242,242,247,.85)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--ink2:#98989f;--sep:#2e2e33;--acc:#7ea6ff;--accs:rgba(126,166,255,.14);--track:#2c2c31;--bad:#ff6b61;--bads:rgba(255,107,97,.15);--ok:#4cd27a;--oks:rgba(76,210,122,.14);--warn:#f0c060;--warnbg:#2a2412;--nav:rgba(0,0,0,.8);color-scheme:dark}}
-:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--ink2:#98989f;--sep:#2e2e33;--acc:#7ea6ff;--accs:rgba(126,166,255,.14);--track:#2c2c31;--bad:#ff6b61;--bads:rgba(255,107,97,.15);--ok:#4cd27a;--oks:rgba(76,210,122,.14);--warn:#f0c060;--warnbg:#2a2412;--nav:rgba(0,0,0,.8);color-scheme:dark}
+   LAYOUT one 480px column: header, bill card, three stat tiles, reading card, month card, bill list; settings in a bottom sheet */
+:root{--bg:#f3f5fa;--card:#fff;--ink:#121826;--ink2:#6b7385;--sep:#e8ebf2;--fill:#f0f2f7;--acc:#2456d6;--accs:rgba(36,86,214,.1);--g1:#1b3a8f;--g2:#3a74ef;--ok:#1f9d55;--oks:rgba(31,157,85,.12);--bad:#e0453a;--bads:rgba(224,69,58,.12);--org:#e8892c;--orgs:rgba(232,137,44,.13);--sheet:#fff;--shade:rgba(10,15,30,.35);--sh:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0d12;--card:#161a22;--ink:#eef1f7;--ink2:#949cad;--sep:#262b36;--fill:#1e232d;--acc:#7ea2ff;--accs:rgba(126,162,255,.14);--g1:#1a2f72;--g2:#2f5fd0;--ok:#4fd08b;--oks:rgba(79,208,139,.15);--bad:#ff7066;--bads:rgba(255,112,102,.15);--org:#ffad5c;--orgs:rgba(255,173,92,.15);--sheet:#161a22;--shade:rgba(0,0,0,.6);--sh:none;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b0d12;--card:#161a22;--ink:#eef1f7;--ink2:#949cad;--sep:#262b36;--fill:#1e232d;--acc:#7ea2ff;--accs:rgba(126,162,255,.14);--g1:#1a2f72;--g2:#2f5fd0;--ok:#4fd08b;--oks:rgba(79,208,139,.15);--bad:#ff7066;--bads:rgba(255,112,102,.15);--org:#ffad5c;--orgs:rgba(255,173,92,.15);--sheet:#161a22;--shade:rgba(0,0,0,.6);--sh:none;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;margin:0;overflow-x:clip;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
-button,summary,.chip,h1{-webkit-user-select:none;user-select:none}
-.nav{position:sticky;top:0;z-index:5;background:var(--nav);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);padding-top:env(safe-area-inset-top,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.nav .in{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:12px 0 10px}
-h1{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
-.nav p{margin:2px 0 0;color:var(--ink2);font-size:14px}
-.gear{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--acc);display:grid;place-items:center;cursor:pointer;flex:none}
-.in{max-width:520px;margin:0 auto}
-main{padding:6px max(16px,env(safe-area-inset-left,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
-.card{background:var(--card);border-radius:14px;overflow:hidden}
-.hero{padding:18px 18px 16px;margin-bottom:22px}
-.hero .lab{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink2);font-size:15px}
-.amt{font-size:clamp(36px,10vw,44px);font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:6px 0 14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.amt small{font-size:.55em;font-weight:600;color:var(--ink2);margin-left:4px}
-.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
-.c1{background:var(--oks);color:var(--ok)}.c2{background:var(--bads);color:var(--bad)}
-.bar{position:relative;height:8px;border-radius:99px;background:var(--track)}
-.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--acc);transition:width .4s ease}
-.bar.over i{background:var(--bad)}
-.barlab{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;color:var(--ink2)}
-.barlab b{color:var(--ink);font-weight:600}
-.hint{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--sep);font-size:14px;color:var(--ink2)}
-.hint b{color:var(--ink);font-weight:600}
-.gh{font-size:14px;color:var(--ink2);margin:0 0 7px 16px}
-.gf{font-size:13px;color:var(--ink2);margin:7px 16px 0}
-.grp{margin-bottom:24px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:10px 16px;position:relative}
-.row+.row::before,.row+details::before,details+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
-details{position:relative}
-#rows+details::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
-.row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.row .s{display:block;font-size:13px;color:var(--ink2)}
-.row.tot{font-weight:700;font-size:17px}
-.row input{border:0;background:transparent;color:var(--acc);font:600 20px -apple-system,BlinkMacSystemFont,Inter,sans-serif;text-align:right;width:8em;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
-.row input[type=date]{font-size:17px;width:auto}
-.row input:focus{color:var(--ink)}
-.unit{color:var(--ink2);font-size:15px;margin-left:4px}
-.inwrap{display:flex;align-items:center}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
-summary{list-style:none;cursor:pointer}
-summary::-webkit-details-marker{display:none}
-summary.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1;transition:transform .2s}
-details[open]>summary.row::after{transform:rotate(90deg)}
-.sub{padding:0 16px 10px}
-.sub .r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:15px;border-top:1px solid var(--sep)}
-.sub .r span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
-.mo{padding:10px 0;border-top:1px solid var(--sep)}
-.mo-h{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:7px}
-.mo .bar{height:6px}
-.mo .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);text-decoration:none}
-.mo-f{font-size:13px;color:var(--ink2);margin-top:6px}
-.set .row label{font-size:16px}
-.set .row small{display:block;font-size:13px;color:var(--ink2)}
-.set .row input,.set .row select{font:500 17px -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:var(--acc);border:0;background:transparent;text-align:right;width:8.5em;outline:none}
-.set .row select{width:auto;direction:rtl}
-.btn{width:100%;border:0;background:transparent;color:var(--acc);font:500 17px -apple-system,BlinkMacSystemFont,Inter,sans-serif;text-align:left;padding:0;cursor:pointer;min-height:30px}
-.btn.red{color:var(--bad)}
-.how{padding:0 16px 14px;font-size:15px;color:var(--ink2)}
-.how ol{padding-left:20px;margin:0}
-.how li{margin-bottom:6px}
-.note{font-size:13px;color:var(--ink2);margin:0 16px 24px}
-.note p{margin:0 0 6px}
-.warn{padding:10px 14px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:14px;margin-bottom:12px}
-.news{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--accs);font-size:14px;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+.app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 16px}
+.who{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,var(--g2),var(--g1));display:grid;place-items:center;flex:none}
+.who small{display:block;font-size:13px;color:var(--ink2)}
+.who b{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.ib{width:42px;height:42px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink2)}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;color:#fff;background:linear-gradient(140deg,var(--g2),var(--g1));box-shadow:0 10px 30px rgba(27,58,143,.28);margin-bottom:14px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero::before{width:220px;height:220px;right:-70px;top:-90px}
+.hero::after{width:160px;height:160px;right:40px;bottom:-110px}
+.hrow{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.hl{font-size:14px;opacity:.82}
+.amt{font-size:clamp(38px,11vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:6px 0 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.amt small{font-size:.45em;font-weight:600;opacity:.75;margin-left:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.16);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:#5ee39b}
+.pill.k2 i{background:#ff8a80}
+.ring{position:relative;width:92px;height:92px;flex:none}
+.ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring .v b{font-size:20px;font-weight:800}
+.ring .v small{display:block;font-size:11px;opacity:.8}
+.hfoot{position:relative;display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);font-size:13px;opacity:.9}
+.hfoot b{font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border-radius:16px;padding:12px;box-shadow:var(--sh)}
+.ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;margin-bottom:8px}
+.tile b{display:block;font-size:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--ink2)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.ch b{font-size:16px;font-weight:700}
+.ch span{font-size:13px;color:var(--ink2)}
+.inrow{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:14px;padding:10px 14px;border:2px solid transparent}
+.inrow:focus-within{border-color:var(--acc)}
+.inrow input{flex:1;width:100%;border:0;background:transparent;color:var(--ink);font:700 30px/1.2 -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:-.01em;outline:none;padding:2px 0;font-variant-numeric:tabular-nums}
+.inrow span{color:var(--ink2);font-weight:600}
+.daterow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--ink2)}
+.daterow input{border:0;background:var(--fill);color:var(--ink);font:600 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:8px 10px;border-radius:10px;outline:none}
+.hint{margin-top:12px;font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.hint b{color:var(--ink)}
+.mo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--sep)}
+.mo:first-of-type{border-top:0;padding-top:2px}
+.mo .n{font-weight:600;font-size:15px}
+.mo .n small{display:block;font-weight:400;font-size:12px;color:var(--ink2)}
+.mbar{position:relative;height:8px;border-radius:99px;background:var(--fill)}
+.mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width .4s ease}
+.mo .k{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.k1{background:var(--oks);color:var(--ok)}.k2{background:var(--bads);color:var(--bad)}
+.mo .d{grid-column:2/4;font-size:12px;color:var(--ink2);margin-top:-2px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--sep)}
+.li:first-of-type{border-top:0;padding-top:2px}
+.li .t{flex:1;font-size:15px}
+.li .t small{display:block;font-size:12px;color:var(--ink2)}
+.li .a{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.li.tot .t,.li.tot .a{font-weight:800;font-size:17px}
+.more{display:block;width:100%;border:0;background:var(--fill);color:var(--acc);font-weight:600;font-size:15px;padding:12px;border-radius:12px;margin-top:10px}
+.news{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--accs);font-size:14px;margin-bottom:14px}
 .news b{color:var(--acc)}
-.news button,.x{margin-left:auto;border:0;background:transparent;color:var(--ink2);font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
-.install{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px}
-.install img{width:40px;height:40px;border-radius:10px;flex:none}
-.install div{flex:1;font-size:14px;color:var(--ink2)}
+.news button{margin-left:auto;border:0;background:none;color:var(--ink2);font-size:20px;padding:0 4px}
+.warn{padding:12px 14px;border-radius:14px;background:var(--orgs);color:var(--org);font-size:14px;margin-bottom:14px}
+.install{display:flex;align-items:center;gap:12px}
+.install img{width:40px;height:40px;border-radius:11px;flex:none}
+.install div{flex:1;font-size:13px;color:var(--ink2)}
 .install b{display:block;color:var(--ink);font-size:15px}
-.install .add{border:0;background:var(--acc);color:#fff;font:600 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer}
-@media (display-mode:standalone){.install{display:none!important}}
-@media (prefers-reduced-motion:reduce){.bar i,summary.row::after{transition:none}}
+.install .add{border:0;background:var(--acc);color:#fff;font-weight:600;padding:8px 14px;border-radius:99px}
+.install .x{border:0;background:none;color:var(--ink2);font-size:20px;padding:0 4px}
+.foot{font-size:12px;color:var(--ink2);text-align:center;margin:6px 8px 0}
+.foot p{margin:0 0 4px}
+/* sheets */
+.shade{position:fixed;inset:0;background:var(--shade);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--sheet);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:11;padding:8px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(20px,env(safe-area-inset-left,0px))}
+@media(min-width:520px){.sheet{max-width:480px;margin:0 auto}}
+.open .shade{opacity:1;pointer-events:auto}
+.sheet{visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+.sheet.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.grab{width:36px;height:5px;border-radius:9px;background:var(--sep);margin:4px auto 10px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sh b{font-size:19px;font-weight:700}
+.sh button{border:0;background:none;color:var(--acc);font-weight:600;padding:8px 0}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--sep);font-size:16px}
+.r:last-child{border-bottom:0}
+.r span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.sec{font-size:13px;color:var(--ink2);margin:18px 0 0}
+.r label small{display:block;font-size:13px;color:var(--ink2)}
+.r input,.r select{border:0;background:transparent;color:var(--acc);font:500 17px -apple-system,BlinkMacSystemFont,Inter,sans-serif;text-align:right;width:8em;outline:none;flex:none}
+.r select{width:auto;direction:rtl}
+.r .btn{border:0;background:none;color:var(--acc);font-size:16px;padding:0;text-align:left}
+.r .btn.red{color:var(--bad)}
+.sfoot{font-size:13px;color:var(--ink2);margin-top:14px}
+@media (prefers-reduced-motion:reduce){.sheet,.shade,.mbar i,#ringArc{transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="nav"><div class="in">
-  <div><h1>Doğalgaz</h1><p id="sub">Gümüşhane</p></div>
-  <button class="gear" id="gear" type="button" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3.5h-4L10.7 6a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
-</div></header>
+<div class="app">
+  <div class="top">
+    <div class="who"><div class="logo"><svg width="22" height="22" viewBox="0 0 46 46" aria-hidden="true"><path d="M23 6c1.4 7.3-9 11-9 20.5a9 9 0 0 0 18 0c0-4.8-2.5-7.6-3.8-9.9 0 3.6-1.3 6.1-3.8 6.1 2.5-6.1 0-12.2-1.4-16.7z" fill="#fff"/><path d="M23 22c2.4 3.6 4.8 4.8 4.8 8.4a4.8 4.8 0 0 1-9.6 0c0-3.6 3.6-4.8 4.8-8.4z" fill="#9fc0ff"/></svg></div><div><small id="sub">Gümüşhane</small><b>Doğalgaz faturam</b></div></div>
+    <button class="ib" id="gear" type="button" aria-label="Ayarlar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3.5h-4L10.7 6a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  </div>
 
-<main><div class="in">
-  <div class="card hero">
-    <div class="lab"><span>Tahmini fatura</span><span class="chip c1" id="chip">—</span></div>
-    <div class="amt" id="tot">—</div>
-    <div class="bar" id="bar"><i id="barI" style="width:0"></i></div>
-    <div class="barlab"><span id="barL">—</span><span id="barR"></span></div>
-    <p class="hint" id="hint"></p>
+  <div class="hero" aria-live="polite">
+    <div class="hrow">
+      <div>
+        <div class="hl">Bu dönem tahmini fatura</div>
+        <div class="amt" id="tot">—</div>
+        <span class="pill" id="pill"><i></i><span id="pillT">—</span></span>
+      </div>
+      <div class="ring" id="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle id="ringArc" cx="50" cy="50" r="42" fill="none" stroke="#5ee39b" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray .5s ease"/></svg><div class="v"><div><b id="ringV">—</b><small>limitin</small></div></div></div>
+    </div>
+    <div class="hfoot"><span id="per">—</span><span id="kmax"></span></div>
   </div>
 
   <div class="news" id="news" hidden></div>
   <div id="warns"></div>
 
-  <div class="grp">
-    <p class="gh">Sayaç okuma</p>
-    <div class="card">
-      <label class="row" for="son"><span>Endeks</span><span class="inwrap"><input id="son" inputmode="decimal" autocomplete="off"><span class="unit">m³</span></span></label>
-      <label class="row" for="sonTarih"><span>Okuma tarihi</span><input type="date" id="sonTarih"></label>
-    </div>
-    <p class="gf" id="prev"></p>
+  <div class="tiles">
+    <div class="tile"><div class="ic" style="background:var(--accs)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="var(--acc)" stroke-width="2"/><path d="M7 12h3M12 12h5" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/></svg></div><b id="tM3">—</b><span>m³ gaz</span></div>
+    <div class="tile"><div class="ic" style="background:var(--orgs)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6z" fill="var(--org)"/></svg></div><b id="tKwh">—</b><span>kWh enerji</span></div>
+    <div class="tile"><div class="ic" style="background:var(--oks)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="var(--ok)" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="var(--ok)" stroke-width="2" stroke-linecap="round"/></svg></div><b id="tGun">—</b><span>gün</span></div>
   </div>
 
-  <div class="grp">
-    <p class="gh">Fatura</p>
-    <div class="card" id="billCard">
-      <div id="rows"></div>
-      <details id="detBox"><summary class="row"><span>Ayrıntılar</span></summary><div class="sub" id="rows2"></div></details>
-    </div>
+  <div class="card">
+    <div class="ch"><b>Sayaç okuma</b><span id="prev"></span></div>
+    <label class="inrow" for="son"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="var(--acc)" stroke-width="2"/><path d="M12 12l4-4" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/></svg><input id="son" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Sayaç endeksi"><span>m³</span></label>
+    <div class="daterow"><label for="sonTarih">Okuma tarihi</label><input type="date" id="sonTarih"></div>
   </div>
 
-  <div class="card install" id="install" hidden><img src="dogalgaz-192.png" alt=""><div><b>Ana ekrana ekle</b><span id="insTxt">Uygulama gibi açılır, internetsiz de çalışır.</span></div><button class="add" id="insBtn" type="button" hidden>Ekle</button><button class="x" id="insX" type="button" aria-label="Kapat">×</button></div>
-
-  <div class="grp" id="setGrp" hidden>
-    <p class="gh">Ayarlar</p>
-    <div class="card set">
-      <div class="row"><label for="il">İl</label><select id="il"></select></div>
-      <div class="row"><label for="ilkTarih">İlk okuma tarihi<small>Önceki faturanın son okuması</small></label><input type="date" id="ilkTarih"></div>
-      <div class="row"><label for="ilk">İlk endeks<small>Önceki faturanın son endeksi</small></label><input id="ilk" inputmode="decimal"></div>
-      <div class="row"><label for="p1">Kademe 1 fiyatı<small>TL/kWh, KDV hariç</small></label><input id="p1" inputmode="decimal"></div>
-      <div class="row"><label for="p2">Kademe 2 fiyatı<small>TL/kWh, KDV hariç</small></label><input id="p2" inputmode="decimal"></div>
-      <div class="row"><label for="kat">Düzeltme katsayısı<small>Boş: Aksa tablosundan otomatik</small></label><input id="kat" inputmode="decimal"></div>
-      <div class="row"><label for="kcal">Üst ısıl değer<small>Boş: otomatik (kcal/m³)</small></label><input id="kcal" inputmode="decimal"></div>
-      <div class="row"><label for="kdv">KDV (%)</label><input id="kdv" inputmode="decimal"></div>
-      <div class="row"><label for="yuv">Önceki yuvarlama (TL)</label><input id="yuv" inputmode="decimal"></div>
-      <div class="row"><label for="gm">Desteksiz maliyet<small>TL/kWh, KDV dahil</small></label><input id="gm" inputmode="decimal"></div>
-      <div id="limRows"></div>
-      <details><summary class="row"><span>Nasıl hesaplanıyor?</span></summary><div class="how"><ol>
-        <li>Hacim = son endeks − ilk endeks. Düzeltilmiş tüketim = hacim × düzeltme katsayısı.</li>
-        <li>Sm³ = düzeltilmiş × üst ısıl değer ÷ 9155. kWh = düzeltilmiş × üst ısıl değer ÷ 860,42.</li>
-        <li>Tüketim dönemdeki günlere eşit bölünür (ilk ve son gün dahil). Bir ayın tüketimi o ayın limitini aşarsa o ayın tamamı Kademe 2, aşmazsa Kademe 1 fiyatından hesaplanır.</li>
-        <li>Tüketim bedeline %20 KDV eklenir. Gerçek faturada önceki yuvarlama eklenip üst tam liraya yuvarlanır.</li>
-        <li>Katsayılar Aksa’nın resmi “Üst Isıl ve Hacim Düzeltme Katsayıları” tablosundan her gün otomatik alınır. Henüz yayınlanmamış ay için düzeltme katsayısında önceki yılın aynı ayı, üst ısıl değerde bilinen son ay kullanılır.</li>
-      </ol></div></details>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <div class="row"><button class="btn" id="carry" type="button">Bu okumayla yeni dönemi başlat</button></div>
-      <div class="row"><button class="btn red" id="reset" type="button">Varsayılanlara dön</button></div>
-    </div>
-    <p class="gf" id="carryMsg" hidden></p>
+  <div class="card">
+    <div class="ch"><b>Aylık limit durumu</b><span>Sm³</span></div>
+    <div id="mos"></div>
   </div>
 
-  <div class="note" id="foot"></div>
-</div></main>
+  <div class="card">
+    <div class="ch"><b>Fatura dökümü</b></div>
+    <div id="rows"></div>
+    <button class="more" id="openDet" type="button">Sayaç ve katsayı ayrıntıları</button>
+  </div>
+
+  <div class="card install" id="install" hidden><img src="dogalgaz-192.png" alt=""><div><b>Ana ekrana ekle</b><span id="insTxt">Uygulama gibi açılır, internetsiz çalışır.</span></div><button class="add" id="insBtn" type="button" hidden>Ekle</button><button class="x" id="insX" type="button" aria-label="Kapat">×</button></div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="shade" id="shade"></div>
+
+<section class="sheet" id="det" aria-label="Ayrıntılar">
+  <div class="grab"></div>
+  <div class="sh"><b>Ayrıntılar</b><button type="button" data-close>Bitti</button></div>
+  <div id="rows2"></div>
+  <div class="sfoot" id="foot2"></div>
+</section>
+
+<section class="sheet" id="set" aria-label="Ayarlar">
+  <div class="grab"></div>
+  <div class="sh"><b>Ayarlar</b><button type="button" data-close>Bitti</button></div>
+  <div class="r"><label for="il">İl</label><select id="il"></select></div>
+  <div class="r"><label for="ilkTarih">İlk okuma tarihi<small>Önceki faturanın son okuması</small></label><input type="date" id="ilkTarih"></div>
+  <div class="r"><label for="ilk">İlk endeks<small>Önceki faturanın son endeksi</small></label><input id="ilk" inputmode="decimal"></div>
+  <p class="sec">Fiyat</p>
+  <div class="r"><label for="p1">Kademe 1<small>TL/kWh, KDV hariç</small></label><input id="p1" inputmode="decimal"></div>
+  <div class="r"><label for="p2">Kademe 2<small>TL/kWh, KDV hariç</small></label><input id="p2" inputmode="decimal"></div>
+  <div class="r"><label for="kdv">KDV (%)</label><input id="kdv" inputmode="decimal"></div>
+  <div class="r"><label for="yuv">Önceki yuvarlama (TL)</label><input id="yuv" inputmode="decimal"></div>
+  <div class="r"><label for="gm">Desteksiz maliyet<small>TL/kWh, KDV dahil</small></label><input id="gm" inputmode="decimal"></div>
+  <p class="sec">Katsayılar (boş: Aksa’dan otomatik)</p>
+  <div class="r"><label for="kat">Düzeltme katsayısı</label><input id="kat" inputmode="decimal"></div>
+  <div class="r"><label for="kcal">Üst ısıl değer (kcal)</label><input id="kcal" inputmode="decimal"></div>
+  <p class="sec">Aylık limitler (Sm³)</p>
+  <div id="limRows"></div>
+  <p class="sec">Dönem</p>
+  <div class="r"><button class="btn" id="carry" type="button">Bu okumayla yeni dönemi başlat</button></div>
+  <div class="r"><button class="btn red" id="reset" type="button">Varsayılanlara dön</button></div>
+  <p class="sfoot" id="carryMsg" hidden></p>
+  <p class="sfoot">Hesap: hacim × düzeltme katsayısı × üst ısıl değer → kWh. Tüketim günlere bölünür; bir ayın tüketimi limiti aşarsa o ay Kademe 2 fiyatı uygulanır. Katsayılar Aksa’nın resmi tablosundan her gün otomatik alınır.</p>
+</section>
 
 <script>
 {
@@ -226,7 +261,12 @@ const fields=["il","ilkTarih","ilk","son","sonTarih","kat","kcal","p1","p2","kdv
 const fill=()=>fields.forEach(k=>{$(k).value=S[k]});
 fill();
 fields.forEach(k=>$(k).addEventListener("input",()=>{S[k]=$(k).value;save();calc()}));
-$("gear").addEventListener("click",()=>{const g=$("setGrp");g.hidden=!g.hidden;if(!g.hidden)g.scrollIntoView({behavior:"smooth",block:"start"})});
+$("son").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
+let openSheet=null;
+function sheet(id){if(openSheet)openSheet.classList.remove("on");openSheet=id?$(id):null;document.body.classList.toggle("open",!!id);if(openSheet){openSheet.classList.add("on");openSheet.scrollTop=0}}
+$("gear").onclick=()=>sheet("set");$("openDet").onclick=()=>sheet("det");$("shade").onclick=()=>sheet(null);
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>sheet(null));
+addEventListener("keydown",e=>{if(e.key==="Escape")sheet(null)});
 
 function limitFor(y,m){
   const k=S.il+"|"+y+"-"+(m+1),man=num(S.manual[k]);
@@ -234,17 +274,18 @@ function limitFor(y,m){
   const row=LIM[S.il];
   return{v:row&&(m===10||m===11)?row[m-10]:null,k};
 }
+function ring(r,k2){$("ringArc").setAttribute("stroke-dasharray",(Math.min(1,r||0)*100).toFixed(1)+" 100");$("ringArc").setAttribute("stroke",k2?"#ff8a80":"#5ee39b")}
 let last=null;
-function clear(msg){$("warns").innerHTML=`<div class="warn">${esc(msg)}</div>`;$("tot").textContent="—";$("chip").textContent="—";$("chip").className="chip c1";$("barI").style.width="0";$("barL").textContent="";$("barR").textContent="";$("hint").textContent="";$("rows").innerHTML="";$("rows2").innerHTML="";$("foot").innerHTML="";last=null}
+function clear(msg){$("warns").innerHTML=`<div class="warn">${esc(msg)}</div>`;$("tot").textContent="—";$("pillT").textContent="—";$("ringV").textContent="—";ring(0);$("per").textContent="";$("kmax").textContent="";["tM3","tKwh","tGun"].forEach(i=>$(i).textContent="—");$("mos").innerHTML="";$("rows").innerHTML="";$("rows2").innerHTML="";$("foot").innerHTML="";last=null}
 function calc(){
   const W=[];
   const ilk=num(S.ilk),son=num(S.son),katM=num(S.kat),kcalM=num(S.kcal),p1=num(S.p1),p2=num(S.p2),kdv=num(S.kdv)/100,yuv=num(S.yuv)||0,gm=num(S.gm);
   const a=pd(S.ilkTarih),b=pd(S.sonTarih);
-  $("sub").textContent=title(S.il);
-  $("prev").textContent=`Önceki okuma: ${f(ilk,0)} m³ · ${a?fd(a):"—"}`;
-  if(!a||!b)return clear("Okuma tarihlerini girin.");
-  if(b<a)return clear("Okuma tarihi, ilk okuma tarihinden ("+fd(a)+") önce olamaz.");
-  if(![ilk,p1,p2,kdv].every(Number.isFinite))return clear("Ayarlarda eksik ya da hatalı bir değer var.");
+  $("sub").textContent=title(S.il)+" · Aksa";
+  $("prev").textContent=`Önceki: ${f(ilk,0)} · ${a?fd(a).slice(0,5):"—"}`;
+  if(!a||!b)return clear("Okuma tarihini seçin.");
+  if(b<a)return clear("Okuma tarihi "+fd(a)+" tarihinden önce olamaz.");
+  if(![ilk,p1,p2,kdv].every(Number.isFinite))return clear("Ayarlarda eksik bir değer var.");
   const D=Math.round((b-a)/864e5)+1,months=[];let c=new Date(a);
   while(c<=b){const y=c.getUTCFullYear(),m=c.getUTCMonth(),end=new Date(Date.UTC(y,m,dim(y,m))),e=end<b?end:b,d=Math.round((e-c)/864e5)+1,L=limitFor(y,m),daily=L.v?r2(L.v/dim(y,m)):null;months.push({y,m,d,L,daily,lim:daily!=null?r2(daily*d):null});c=new Date(Date.UTC(y,m+1,1))}
   const tAvg=months.reduce((x,o)=>x+TEMP[o.m]*o.d,0)/D;
@@ -254,9 +295,9 @@ function calc(){
   const ofS=ofidSon(S.il),ofA=ofS?ofS.v:KCAL_AUTO;
   const katA=!(katM>0),kcalA=!(kcalM>0),kat=katA?katAuto:katM,kcal=kcalA?ofA:kcalM;
   $("kat").placeholder=f(katAuto,5);$("kcal").placeholder=f(ofA,1);
-  $("limRows").innerHTML=months.map(o=>`<div class="row"><label>${AYLAR[o.m]} ${o.y} limiti<small>Sm³/ay${o.daily!=null?" · günlük "+esc(f(o.daily)):" · bilinmiyor"}</small></label><input data-k="${esc(o.L.k)}" inputmode="decimal" value="${o.L.v!=null?esc(f(o.L.v)):""}"></div>`).join("");
+  $("limRows").innerHTML=months.map(o=>`<div class="r"><label>${AYLAR[o.m]} ${o.y}<small>${o.daily!=null?"günlük "+esc(f(o.daily)):"bilinmiyor"}</small></label><input data-k="${esc(o.L.k)}" inputmode="decimal" value="${o.L.v!=null?esc(f(o.L.v)):""}"></div>`).join("");
   $("limRows").querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{S.manual[inp.dataset.k]=inp.value;save();calc()}));
-  if(!Number.isFinite(son))return clear("Sayaçtaki endeksi girin.");
+  if(!Number.isFinite(son))return clear("Sayaçtaki endeksi yazın.");
   if(son<ilk)W.push("Endeks, önceki endeksten ("+f(ilk,0)+") küçük olamaz.");
   const m3=Math.max(0,son-ilk),duz=r2(m3*kat),sm3=r2(duz*kcal/9155),kwh=r2(duz*kcal/860.42);
   let left=kwh,tb=0;const K=[{kwh:0,tl:0},{kwh:0,tl:0}];
@@ -270,28 +311,28 @@ function calc(){
   const known=months.filter(o=>o.lim!=null&&o.lim>0);
   const ratio=known.length?Math.max(...known.map(o=>o.sm3/o.lim)):0;
   const anyK2=months.some(o=>o.k===2);
-  $("chip").textContent=anyK2?(K[0].kwh>0?"Kısmen Kademe 2":"Kademe 2"):"Kademe 1";$("chip").className="chip "+(anyK2?"c2":"c1");
-  $("barI").style.width=Math.min(100,ratio*100).toFixed(1)+"%";$("bar").classList.toggle("over",ratio>1);
-  $("barL").innerHTML=known.length?`Limitin <b>%${esc(f(ratio*100,0))}</b>’i`:"Limit bilinmiyor";
-  $("barR").textContent=`${fd(a).slice(0,5)} – ${fd(b).slice(0,5)} · ${D} gün`;
+  $("pillT").textContent=anyK2?(K[0].kwh>0?"Kısmen Kademe 2":"Kademe 2"):"Kademe 1";$("pill").classList.toggle("k2",anyK2);
+  $("ringV").textContent=known.length?"%"+f(ratio*100,0):"—";ring(ratio,anyK2);
+  $("per").innerHTML=`<b>${fd(a).slice(0,5)} – ${fd(b).slice(0,5)}</b> dönemi`;
   const minD=known.reduce((x,o)=>Math.min(x,o.daily),Infinity);
-  $("hint").innerHTML=Number.isFinite(minD)?`Kademe 1’de kalmak için endeks en fazla <b>${esc(f(ilk+D*minD/(kat*kcal/9155),0))}</b>`:"";
-  $("hint").hidden=!Number.isFinite(minD);
-  let R1=[[`<span class="dot" style="background:var(--ok)"></span>Kademe 1<span class="s">${esc(f(K[0].kwh))} kWh</span>`,f(K[0].tl)+" TL"]];
-  if(K[1].kwh>0)R1.push([`<span class="dot" style="background:var(--bad)"></span>Kademe 2<span class="s">${esc(f(K[1].kwh))} kWh</span>`,f(K[1].tl)+" TL"]);
-  R1.push(["KDV %"+esc(f(kdv*100,0)),f(kdvT)+" TL"],["Toplam",f(fat)+" TL","tot"]);
-  $("rows").innerHTML=R1.map(r=>`<div class="row${r[2]?" "+r[2]:""}"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("");
-  const mx=Math.max(...months.map(o=>Math.max(o.sm3,o.lim||0)))*1.1||1;
-  const mos=months.map(o=>`<div class="mo"><div class="mo-h"><span><b>${AYLAR[o.m]}</b> · ${o.d} gün</span><span class="chip ${o.k===2?"c2":"c1"}">Kademe ${o.k}</span></div><div class="bar${o.k===2?" over":""}"><i style="width:${(o.sm3/mx*100).toFixed(1)}%"></i>${o.lim!=null?`<u style="left:${(o.lim/mx*100).toFixed(1)}%"></u>`:""}</div><div class="mo-f">${esc(f(o.sm3,1))} Sm³${o.lim!=null?" / limit "+esc(f(o.lim,1)):" · limit bilinmiyor"} · ${esc(f(o.tl))} TL</div></div>`).join("");
-  const R2=[["Endeks",f(ilk,0)+" → "+f(son,0)],["Hacim",f(m3)+" m³"],["Düzeltme katsayısı",f(kat,5)],["Üst ısıl değer",f(kcal,1)+" kcal"],["Tüketim",f(sm3)+" Sm³"],["Enerji",f(kwh)+" kWh"],["Yuvarlamayla ödenecek",f(od)+" TL"]];
-  $("rows2").innerHTML=mos+R2.map(r=>`<div class="r"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("");
-  let ft="";
-  if(Number.isFinite(gm)&&gm>0){const full=r2(kwh*gm);ft+=`<p>Devlet desteği yaklaşık ${esc(f(Math.max(0,full-fat),0))} TL (desteksiz ${esc(f(full,0))} TL).</p>`}
-  ft+=`<p>Katsayılar Aksa’dan otomatik alınır (son ay: ${esc(ayAd(sonAy(S.il)))}). Gerçek fatura %1–2 farklı olabilir.</p>`;
-  $("foot").innerHTML=ft;
+  $("kmax").innerHTML=Number.isFinite(minD)?`Kademe 1 sınırı <b>${esc(f(ilk+D*minD/(kat*kcal/9155),0))}</b>`:"";
+  $("tM3").textContent=f(m3,0);$("tKwh").textContent=f(kwh,0);$("tGun").textContent=D;
+  const mx=Math.max(...months.map(o=>Math.max(o.sm3,o.lim||0)))||1;
+  $("mos").innerHTML=months.map(o=>{const p=o.lim?Math.min(100,o.sm3/o.lim*100):0;return `<div class="mo"><span class="n">${AYLAR[o.m]}<small>${o.d} gün</small></span><div class="mbar"><i style="width:${(o.lim?p:o.sm3/mx*100).toFixed(1)}%;background:${o.k===2?"var(--bad)":"var(--ok)"}"></i></div><span class="k ${o.k===2?"k2":"k1"}">Kademe ${o.k}</span><span class="d">${esc(f(o.sm3,1))} / ${o.lim!=null?esc(f(o.lim,1)):"?"} Sm³ · ${esc(f(o.tl))} TL</span></div>`}).join("");
+  const li=(icBg,icFg,t,s,v,cls)=>`<div class="li${cls?" "+cls:""}">${icBg?`<span class="ic" style="background:${icBg};margin:0"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="${icFg}"/></svg></span>`:""}<span class="t">${t}${s?`<small>${s}</small>`:""}</span><span class="a">${esc(v)}</span></div>`;
+  let h=li("var(--oks)","var(--ok)","Kademe 1",esc(f(K[0].kwh))+" kWh",f(K[0].tl)+" TL");
+  if(K[1].kwh>0)h+=li("var(--bads)","var(--bad)","Kademe 2",esc(f(K[1].kwh))+" kWh",f(K[1].tl)+" TL");
+  h+=li("var(--accs)","var(--acc)","KDV","%"+esc(f(kdv*100,0)),f(kdvT)+" TL");
+  h+=li("","","Toplam","",f(fat)+" TL","tot");
+  $("rows").innerHTML=h;
+  const R2=[["Endeks",f(ilk,0)+" → "+f(son,0)],["Hacim",f(m3)+" m³"],["Düzeltme katsayısı",f(kat,5)],["Düzeltilmiş tüketim",f(duz)+" m³"],["Üst ısıl değer",f(kcal,1)+" kcal"],["Tüketim",f(sm3)+" Sm³"],["Enerji",f(kwh)+" kWh"],["Yuvarlamayla ödenecek",f(od)+" TL"]];
+  if(Number.isFinite(gm)&&gm>0){const full=r2(kwh*gm);R2.push(["Devlet desteği (yaklaşık)",f(Math.max(0,full-fat),0)+" TL"])}
+  $("rows2").innerHTML=R2.map(r=>`<div class="r"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("");
+  $("foot2").textContent=`Katsayılar Aksa’nın resmi tablosundan otomatik alınır (son ay: ${ayAd(sonAy(S.il))}).`;
+  $("foot").innerHTML=`<p>Katsayılar Aksa’dan otomatik · gerçek fatura %1–2 farklı olabilir</p>`;
   last={son:S.son,sonTarih:S.sonTarih,yNow};
 }
-$("carry").addEventListener("click",()=>{if(!last)return;S.ilk=last.son;S.ilkTarih=last.sonTarih;S.yuv=f(-last.yNow);S.son="";fill();save();calc();const m=$("carryMsg");m.hidden=false;m.textContent="Yeni dönem başladı: ilk endeks ve tarih güncellendi.";window.scrollTo({top:0,behavior:"smooth"});$("son").focus()});
+$("carry").addEventListener("click",()=>{if(!last)return;S.ilk=last.son;S.ilkTarih=last.sonTarih;S.yuv=f(-last.yNow);S.son="";fill();save();calc();const m=$("carryMsg");m.hidden=false;m.textContent="Yeni dönem başladı.";setTimeout(()=>{sheet(null);$("son").focus()},700)});
 $("reset").addEventListener("click",()=>{S=JSON.parse(JSON.stringify(DEF));fill();save();calc();$("carryMsg").hidden=true});
 calc();
 katYukle();
@@ -303,7 +344,7 @@ if(/dogalgaz\.html$/.test(location.pathname)){
   const mobile=ios||/Android/i.test(navigator.userAgent);
   let deferred=null;
   const show=()=>{if(!standalone&&!dismissed&&mobile)$("install").hidden=false};
-  if(ios){$("insTxt").textContent="Safari’de Paylaş (□↑) → “Ana Ekrana Ekle”.";show()}
+  if(ios){$("insTxt").textContent="Safari’de Paylaş (□↑) → Ana Ekrana Ekle.";show()}
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("insBtn").hidden=false;show()});
   $("insBtn").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("install").hidden=true});
   $("insX").addEventListener("click",()=>{$("install").hidden=true;try{localStorage.setItem("dg-ins-x","1")}catch(e){}});
