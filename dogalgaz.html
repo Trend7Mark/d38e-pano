@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13715a">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Doğalgaz">
+<link rel="manifest" href="dogalgaz.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="dogalgaz-192.png">
+<link rel="apple-touch-icon" href="dogalgaz-180.png">
 <title>Doğalgaz Fatura Hesabı</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +26,15 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1311;--card:#151e1b;--ink:#e8efec;--ink2:#9fb0a8;--rule:#26332e;--band:#0a3a2f;--band2:#0f5543;--ok:#4fd08b;--oks:rgba(79,208,139,.15);--bad:#ff7d70;--bads:rgba(255,125,112,.15);--track:#24302c;--warn:#f0c060;--warnbg:#2a2412;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0c1311;--card:#151e1b;--ink:#e8efec;--ink2:#9fb0a8;--rule:#26332e;--band:#0a3a2f;--band2:#0f5543;--ok:#4fd08b;--oks:rgba(79,208,139,.15);--bad:#ff7d70;--bads:rgba(255,125,112,.15);--track:#24302c;--warn:#f0c060;--warnbg:#2a2412;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+button,summary,.pill,.tile,h1{-webkit-user-select:none;user-select:none}
+.install{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px}
+.install img{width:44px;height:44px;border-radius:11px;flex:none}
+.install div{flex:1;font-size:14px;color:var(--ink2)}
+.install b{display:block;color:var(--ink);font-size:15px}
+.install button{padding:8px 12px;min-height:40px}
+.install .x{border:0;background:transparent;color:var(--ink2);font-size:20px;padding:4px 8px}
+@media (display-mode:standalone){.install{display:none!important}}
 .band{background:linear-gradient(160deg,var(--band2),var(--band));color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .in{max-width:760px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:12px}
@@ -126,6 +138,8 @@ button.pri{background:var(--band);color:#fff;border-color:var(--band)}
       <p class="gnote" id="gnote"></p>
     </div>
   </div>
+
+  <div class="card install" id="install" hidden><img src="dogalgaz-192.png" alt=""><div><b>Uygulama olarak ekle</b><span id="insTxt">Ana ekrandan tek dokunuşla açılır, internet olmadan da çalışır.</span></div><button class="pri" id="insBtn" type="button" hidden>Ekle</button><button class="x" id="insX" type="button" aria-label="Kapat">×</button></div>
 
   <div id="warns"></div>
 
@@ -262,6 +276,21 @@ function calc(){
 $("carry").addEventListener("click",()=>{if(!last)return;S.ilk=last.son;S.ilkTarih=last.sonTarih;S.yuv=f(-last.yNow);S.son="";fill();save();calc();const m=$("carryMsg");m.hidden=false;m.textContent="Yeni dönem başladı: ilk endeks ve tarih güncellendi.";window.scrollTo({top:0,behavior:"smooth"});$("son").focus()});
 $("reset").addEventListener("click",()=>{S=JSON.parse(JSON.stringify(DEF));fill();save();calc();$("carryMsg").hidden=true});
 calc();
+// uygulama: sadece gerçek sitede (dogalgaz.html) çalışır
+if(/dogalgaz\.html$/.test(location.pathname)){
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("dogalgaz-sw.js",{scope:"./dogalgaz"}).catch(()=>{});
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  let dismissed=false;try{dismissed=localStorage.getItem("dg-ins-x")==="1"}catch(e){}
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let deferred=null;
+  const show=()=>{if(!standalone&&!dismissed&&mobile)$("install").hidden=false};
+  if(ios){$("insTxt").textContent="Safari’de Paylaş düğmesine (□↑) dokunup “Ana Ekrana Ekle”yi seçin.";show()}
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("insBtn").hidden=false;show()});
+  $("insBtn").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("install").hidden=true});
+  $("insX").addEventListener("click",()=>{$("install").hidden=true;try{localStorage.setItem("dg-ins-x","1")}catch(e){}});
+  addEventListener("appinstalled",()=>{$("install").hidden=true});
+}
 }
 </script>
 </body>
