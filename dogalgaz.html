@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Doğalgaz">
+<title>Doğalgaz Fatura Hesabı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=B612+Mono:wght@400;700&display=swap">
+<style>
+/* VOICE everyday money tool
+   IDEA the gas meter's black number drum feeding a printed utility bill
+   PICTURE month-by-month bars of the reading period against each month's KFU limit, coloured by tier
+   COLOUR white ground, ink, flame blue (Kademe-1), burnt orange (Kademe-2), charcoal meter
+   TYPE Archivo display + Inter text, B612 Mono for meter digits
+   LAYOUT laptop: meter input left, result + bars right; phone: title, meter, result, settings */
+:root{--bg:#ffffff;--ink:#12181f;--ink2:#4a5563;--line:#dfe4ea;--soft:#f3f6f9;--k1:#1d5cff;--k1s:rgba(29,92,255,.12);--k2:#e0531f;--k2s:rgba(224,83,31,.13);--meter:#1b1f24;--drum:#0c0e11;--warn:#9a6200;--warns:rgba(196,130,0,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1418;--ink:#e8edf2;--ink2:#a3aebb;--line:#2a333d;--soft:#172028;--k1:#6f97ff;--k1s:rgba(111,151,255,.16);--k2:#ff8150;--k2s:rgba(255,129,80,.16);--meter:#252b33;--drum:#07090b;--warn:#f0b54a;--warns:rgba(240,181,74,.14);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1418;--ink:#e8edf2;--ink2:#a3aebb;--line:#2a333d;--soft:#172028;--k1:#6f97ff;--k1s:rgba(111,151,255,.16);--k2:#ff8150;--k2s:rgba(255,129,80,.16);--meter:#252b33;--drum:#07090b;--warn:#f0b54a;--warns:rgba(240,181,74,.14);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,46px);font-weight:800}
+h2{font-size:22px;font-weight:700}
+.sub{color:var(--ink2);margin:8px 0 0}
+.top{padding-bottom:8px}
+.grid{display:grid;gap:28px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+.meter{background:var(--meter);color:#f4f6f8;border-radius:18px;padding:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.meter label{display:block;font-size:14px;color:#c5ccd5;margin-bottom:8px}
+.drum{display:flex;align-items:stretch;background:var(--drum);border-radius:10px;padding:6px;gap:4px;border:1px solid #333a44}
+.drum input{flex:1;width:100%;background:transparent;border:0;color:#fff;font:700 clamp(30px,6vw,40px)/1.1 "B612 Mono",ui-monospace,monospace;letter-spacing:.06em;padding:8px 10px;outline:none}
+.drum .u{align-self:center;color:#8d97a3;font-size:15px;padding-right:10px}
+.drum:focus-within{border-color:#ff6a3d;box-shadow:0 0 0 3px rgba(255,106,61,.35)}
+.prev{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:#c5ccd5;margin-top:12px}
+.prev b{color:#fff;font-weight:600;white-space:nowrap}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.meter input[type=date]{width:100%;font:16px Inter,sans-serif;padding:10px;border-radius:8px;border:1px solid #3a424d;background:#11151a;color:#fff;color-scheme:dark}
+.hint{margin-top:16px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px;color:#d9dee5}
+.hint b{color:#fff;font-weight:700}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.total .big{font:800 clamp(48px,9vw,76px)/1 Archivo,sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.total .lab{color:var(--ink2)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 22px;color:var(--ink2);font-size:15px}
+.facts b{color:var(--ink);font-weight:600;white-space:nowrap}
+.months{display:grid;gap:14px;margin-bottom:22px}
+.mo{border:1px solid var(--line);border-radius:12px;padding:14px}
+.mo-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.mo-h h3{font-size:18px}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.t1{background:var(--k1s);color:var(--k1)}.t2{background:var(--k2s);color:var(--k2)}.t0{background:var(--warns);color:var(--warn)}
+.track{position:relative;height:26px;background:var(--soft);border-radius:6px;margin:12px 0 26px;overflow:visible}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .35s ease}
+.lim{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.lim span{position:absolute;bottom:-20px;transform:translateX(-50%);font-size:12px;color:var(--ink2);white-space:nowrap}
+.mo-f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:14px;color:var(--ink2)}
+.mo-f b{color:var(--ink);font-weight:600}
+.nw{white-space:nowrap}
+.bill{border-top:2px solid var(--ink);font-size:15px}
+.bill div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.bill div span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.bill .sum{font-weight:700;font-size:17px;border-bottom:2px solid var(--ink)}
+.note{font-size:14px;color:var(--ink2);margin:10px 0 0}
+.warn{background:var(--warns);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+details{border:1px solid var(--line);border-radius:14px;padding:4px 18px;background:var(--soft)}
+details+details{margin-top:14px}
+summary{cursor:pointer;font:700 19px Archivo,sans-serif;padding:14px 0;letter-spacing:-.01em}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px;padding-bottom:18px}
+.set label{display:block;font-size:14px;color:var(--ink2);margin-bottom:4px}
+.set input,.set select{width:100%;font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.set small{display:block;color:var(--ink2);font-size:13px;margin-top:3px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:18px}
+button{font:600 15px Inter,sans-serif;padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+button:hover{border-color:var(--ink2)}
+button.pri{background:var(--k1);border-color:var(--k1);color:#fff}
+.how{padding-bottom:16px;color:var(--ink2);font-size:15px}
+.how ol{padding-left:20px;margin:0}
+.how li{margin-bottom:6px}
+.how b{color:var(--ink)}
+.limtab{width:100%;border-collapse:collapse;font-size:14px}
+.limtab th,.limtab td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+.limtab input{width:7em;padding:6px 8px;font-size:15px}
+.scroll{overflow-x:auto}
+.sticky{display:none}
+@media(max-width:899px){.sticky{display:flex;position:sticky;bottom:0;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:10px max(16px,env(safe-area-inset-left,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));font-weight:600;z-index:5}.sticky b{font:800 22px Archivo,sans-serif;white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="in">
+  <h1>Doğalgaz faturam</h1>
+  <p class="sub" id="sub">Kademeli fiyat uygulamasına göre tahmini fatura</p>
+</div></header>
+
+<main class="band" style="padding-top:12px"><div class="in grid">
+  <section>
+    <div class="meter">
+      <label for="son">Sayaçta okuduğunuz endeks</label>
+      <div class="drum"><input id="son" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="prev"><span class="u">m³</span></div>
+      <div class="prev" id="prev"></div>
+      <div class="row2">
+        <div><label for="sonTarih">Okuma tarihi</label><input type="date" id="sonTarih"></div>
+        <div><label for="ilkTarih2">Önceki okuma</label><input type="date" id="ilkTarih2"></div>
+      </div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </section>
+
+  <section aria-live="polite">
+    <div id="warns"></div>
+    <div class="total"><span class="big" id="tot">—</span><span class="lab">ödenecek (tahmini)</span></div>
+    <div class="facts" id="facts"></div>
+    <h2 style="margin-bottom:12px">Aylara göre kademe</h2>
+    <div class="months" id="months"></div>
+    <div class="bill" id="bill"></div>
+    <p class="note">Tahmindir; dağıtım şirketinin yuvarlamalarıyla birkaç kuruş fark olabilir.</p>
+  </section>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <details id="setBox">
+    <summary>Abonelik ve tarife ayarları</summary>
+    <div class="set">
+      <div><label for="il">İl</label><select id="il"></select></div>
+      <div><label for="ilkTarih">Önceki okuma tarihi</label><input type="date" id="ilkTarih"><small>Son faturadaki “Son Okuma Tarihi”</small></div>
+      <div><label for="ilk">Önceki endeks (m³)</label><input id="ilk" inputmode="decimal"><small>Son faturadaki “Son Endeks”</small></div>
+      <div><label for="kat">Düzeltme katsayısı</label><input id="kat" inputmode="decimal"></div>
+      <div><label for="kcal">Üst ısıl değer (kcal/m³)</label><input id="kcal" inputmode="decimal"></div>
+      <div><label for="p1">Kademe-1 fiyatı (TL/kWh, KDV hariç)</label><input id="p1" inputmode="decimal"></div>
+      <div><label for="p2">Kademe-2 fiyatı (TL/kWh, KDV hariç)</label><input id="p2" inputmode="decimal"></div>
+      <div><label for="kdv">KDV (%)</label><input id="kdv" inputmode="decimal"></div>
+      <div><label for="yuv">Önceki yuvarlama (TL)</label><input id="yuv" inputmode="decimal"><small>Son faturada yukarı yuvarlanan tutar eksi olarak düşülür</small></div>
+      <div><label for="gm">Desteksiz maliyet (TL/kWh, KDV dahil)</label><input id="gm" inputmode="decimal"><small>Devlet desteğini göstermek için</small></div>
+    </div>
+    <h3 style="font-size:17px;margin-bottom:8px">Bu dönemin aylık limitleri</h3>
+    <div class="scroll"><table class="limtab"><thead><tr><th>Ay</th><th>Aylık limit (Sm³)</th><th>Günlük limit</th><th>Kaynak</th></tr></thead><tbody id="limBody"></tbody></table></div>
+    <p class="note" style="margin-bottom:12px">Listede olmayan aylar için limiti BOTAŞ/EPDK duyurusundan girebilirsiniz.</p>
+    <div class="btns"><button class="pri" id="carry" type="button">Bu okumayı yeni dönemin başlangıcı yap</button><button id="reset" type="button">Varsayılanlara dön</button></div>
+    <p class="note" id="carryMsg" style="margin:-6px 0 16px" hidden></p>
+  </details>
+  <details>
+    <summary>Nasıl hesaplanıyor?</summary>
+    <div class="how"><ol>
+      <li><b>Hacim:</b> son endeks − önceki endeks = m³. <b>Düzeltilmiş tüketim</b> = m³ × düzeltme katsayısı.</li>
+      <li><b>Sm³</b> = düzeltilmiş × üst ısıl değer ÷ 9155; <b>kWh</b> = düzeltilmiş × üst ısıl değer ÷ 860,42.</li>
+      <li>Tüketim, okuma dönemindeki günlere eşit dağıtılır (ilk ve son okuma günü dahil). Faturanızdaki 28 günlük dönem 23 gün Ekim + 5 gün Kasım olarak bölünmüş.</li>
+      <li>Her ay için limit = o aydaki gün sayısı × günlük limit (aylık limit ÷ ayın gün sayısı, 2 haneye yuvarlanmış).</li>
+      <li>Ayın tüketimi limiti <b>aşarsa o ayın tüketiminin tamamı</b> Kademe-2, aşmazsa Kademe-1 fiyatından hesaplanır (KFU Esasları md. 9.3–9.4).</li>
+      <li>Tüketim bedeline %20 KDV eklenir, önceki yuvarlama eklenip tutar üst tam liraya yuvarlanır.</li>
+    </ol>
+    <p class="note">Kontrol: 06.11.2026 faturanızdaki değerler (48 m³, 0,89025, 9.300,643 kcal) girildiğinde bu formül Kademe-1 82,48 kWh / Kademe-2 379,41 kWh ve 914,76 TL tüketim bedeli veriyor; faturada 914,77 TL. Fiyatlar bu faturadan çıkarıldı: Kademe-1 1,41702, Kademe-2 2,10295 TL/kWh. BOTAŞ fiyatı değiştirirse ayarlardan güncelleyin.</p></div>
+  </details>
+</div></section>
+<div class="sticky" id="sticky"><span>Tahmini ödeme</span><b id="stTot">—</b></div>
+
+<script>
+{
+const LIM={"ADANA":[36.02,155.93],"AFYONKARAHİSAR":[283.85,421.66],"AĞRI":[435.72,607.6],"AMASYA":[252.21,366.63],"BALIKESİR":[193.1,313.16],"BATMAN":[232.33,402.94],"BAYBURT":[428.05,600.08],"BİLECİK":[232.12,356.39],"BOLU":[318.92,420.7],"BURSA":[183.3,281.66],"ÇANAKKALE":[108.47,223.39],"DÜZCE":[213.43,301.53],"ELAZIĞ":[283.57,439.69],"ESKİŞEHİR":[284.83,413],"GİRESUN":[108.85,204.58],"GÜMÜŞHANE":[344.05,486.68],"HATAY":[82.6,234.41],"KAYSERİ":[358.19,489.21],"MALATYA":[276.05,435.31],"MANİSA":[128.84,262.59],"MERSİN":[24.71,106.4],"ORDU":[122.4,222.69],"OSMANİYE":[59.92,192.06],"RİZE":[141.96,255.41],"SAMSUN":[122.57,219.1],"SAKARYA":[158.24,251.3],"SİİRT":[184.45,359.63],"SİVAS":[373.42,510.74],"ŞANLIURFA":[100.52,267.49],"TOKAT":[269.33,391.13],"TRABZON":[120.4,214.99],"VAN":[360.5,514.5],"ZONGULDAK":[150.5,243.51]};
+const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const today=new Date();const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const DEF={il:"GÜMÜŞHANE",ilkTarih:"2026-11-05",ilk:"3721",son:"3790",sonTarih:iso(today),kat:"0,89025",kcal:"9300,643",p1:"1,41702",p2:"2,10295",kdv:"20",yuv:"-0,91",gm:"4,6188",manual:{}};
+const KEY="dg-fatura-v1";let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=Object.assign({},DEF)}
+if(!S.manual)S.manual={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const num=s=>{s=String(s??"").trim().replace(/\s/g,"");if(!s)return NaN;if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return Number(s)};
+const r2=x=>Math.round((x+1e-9)*100)/100;
+const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
+const tl=x=>f(x)+" TL";
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(Date.UTC(+m[1],m[2]-1,+m[3])):null};
+const fd=d=>String(d.getUTCDate()).padStart(2,"0")+"."+String(d.getUTCMonth()+1).padStart(2,"0")+"."+d.getUTCFullYear();
+const dim=(y,m)=>new Date(Date.UTC(y,m+1,0)).getUTCDate();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("il").innerHTML=Object.keys(LIM).map(k=>`<option>${esc(k)}</option>`).join("");
+const fields=["il","ilkTarih","ilk","son","sonTarih","kat","kcal","p1","p2","kdv","yuv","gm"];
+const fill=()=>{fields.forEach(k=>{$(k).value=S[k]});$("ilkTarih2").value=S.ilkTarih};
+fill();
+fields.forEach(k=>$(k).addEventListener("input",()=>{S[k]=$(k).value;if(k==="ilkTarih")$("ilkTarih2").value=S.ilkTarih;save();calc()}));
+$("ilkTarih2").addEventListener("input",()=>{S.ilkTarih=$("ilkTarih2").value;$("ilkTarih").value=S.ilkTarih;save();calc()});
+
+function limitFor(y,m){
+  const k=S.il+"|"+y+"-"+(m+1);
+  const man=num(S.manual[k]);
+  if(Number.isFinite(man)&&man>0)return{v:man,src:"elle girildi",k};
+  const row=LIM[S.il];
+  if(row&&(m===10||m===11))return{v:row[m-10],src:"il bazlı liste",k};
+  return{v:null,src:"bilinmiyor",k};
+}
+
+let last=null;
+function calc(){
+  const W=[];
+  const ilk=num(S.ilk),son=num(S.son),kat=num(S.kat),kcal=num(S.kcal),p1=num(S.p1),p2=num(S.p2),kdv=num(S.kdv)/100,yuv=num(S.yuv)||0,gm=num(S.gm);
+  const a=pd(S.ilkTarih),b=pd(S.sonTarih);
+  $("sub").textContent=S.il.charAt(0)+S.il.slice(1).toLocaleLowerCase("tr-TR")+" · kademeli fiyat uygulamasına göre tahmini fatura";
+  $("prev").innerHTML=`<span>Önceki endeks <b>${esc(f(ilk,3))}</b></span><span>Okuma <b>${a?fd(a):"—"}</b></span>`;
+  const bad=m=>{$("warns").innerHTML=`<div class="warn">${esc(m)}</div>`;["tot","stTot"].forEach(i=>$(i).textContent="—");$("facts").innerHTML="";$("months").innerHTML="";$("bill").innerHTML="";$("hint").textContent="Endeksi ve tarihi girin.";$("limBody").innerHTML=""};
+  if(!a||!b)return bad("Okuma tarihlerini girin.");
+  if(b<a)return bad("Okuma tarihi önceki okuma tarihinden önce olamaz.");
+  if(![ilk,kat,kcal,p1,p2,kdv].every(Number.isFinite))return bad("Ayarlarda eksik ya da hatalı bir değer var.");
+  const D=Math.round((b-a)/864e5)+1;
+  const months=[];let c=new Date(a);
+  while(c<=b){const y=c.getUTCFullYear(),m=c.getUTCMonth();const end=new Date(Date.UTC(y,m,dim(y,m)));const e=end<b?end:b;const d=Math.round((e-c)/864e5)+1;const L=limitFor(y,m);const daily=L.v?r2(L.v/dim(y,m)):null;months.push({y,m,d,L,daily,lim:daily!=null?r2(daily*d):null});c=new Date(Date.UTC(y,m+1,1))}
+  $("limBody").innerHTML=months.map(o=>`<tr><td class="nw">${AYLAR[o.m]} ${o.y}</td><td><input data-k="${esc(o.L.k)}" inputmode="decimal" value="${o.L.v!=null?esc(f(o.L.v)):""}" aria-label="${AYLAR[o.m]} aylık limit"></td><td class="nw">${o.daily!=null?f(o.daily)+" Sm³/gün":"—"}</td><td>${esc(o.L.src)}</td></tr>`).join("");
+  $("limBody").querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{S.manual[inp.dataset.k]=inp.value;save();calc()}));
+  const smPerM3=kat*kcal/9155;
+  const minDaily=months.filter(o=>o.daily!=null).reduce((x,o)=>Math.min(x,o.daily),Infinity);
+  if(Number.isFinite(minDaily)){const maxEnd=ilk+D*minDaily/smPerM3;$("hint").innerHTML=`${b?fd(b):""} tarihinde Kademe-1’de kalmak için endeks en fazla <b>${esc(f(maxEnd,0))}</b> olmalı (günlük ${esc(f(minDaily))} Sm³ limitine göre).`}else $("hint").textContent="Bu dönem için limit bilinmiyor; ayarlardan girin.";
+  if(!Number.isFinite(son)){$("warns").innerHTML=`<div class="warn">Sayaçtaki endeksi girin.</div>`;["tot","stTot"].forEach(i=>$(i).textContent="—");$("facts").innerHTML="";$("months").innerHTML="";$("bill").innerHTML="";return}
+  if(son<ilk)W.push("Okunan endeks önceki endeksten küçük; değeri kontrol edin.");
+  const m3=Math.max(0,son-ilk),duz=r2(m3*kat),sm3=r2(duz*kcal/9155),kwh=r2(duz*kcal/860.42);
+  let kwhLeft=kwh,tlSum=0;const k1={kwh:0,tl:0},k2={kwh:0,tl:0};
+  months.forEach((o,i)=>{o.sm3=sm3*o.d/D;o.kwh=i===months.length-1?r2(kwhLeft):r2(kwh*o.d/D);kwhLeft-=o.kwh;
+    if(o.lim==null){o.k=1;W.push(`${AYLAR[o.m]} ${o.y} için limit bilinmiyor; Kademe-1 varsayıldı. Ayarlardan limit girebilirsiniz.`)}else o.k=o.sm3>o.lim?2:1;
+    o.tl=r2(o.kwh*(o.k===2?p2:p1));const t=o.k===2?k2:k1;t.kwh=r2(t.kwh+o.kwh);t.tl=r2(t.tl+o.tl);tlSum=r2(tlSum+o.tl)});
+  const kdvT=r2(tlSum*kdv),fat=r2(tlSum+kdvT),ara=r2(fat+yuv),od=Math.max(0,Math.ceil(ara-1e-9)),yNow=r2(od-ara);
+  $("warns").innerHTML=W.map(w=>`<div class="warn">${esc(w)}</div>`).join("");
+  $("tot").textContent=f(od,0)+" TL";$("stTot").textContent=f(od,0)+" TL";
+  $("facts").innerHTML=`<span><b>${esc(f(m3,3))} m³</b> sayaç</span><span><b>${esc(f(sm3))} Sm³</b></span><span><b>${esc(f(kwh))} kWh</b></span><span><b>${D} gün</b> ${fd(a)} – ${fd(b)}</span><span>Ort. <b>${esc(f(sm3/D))} Sm³/gün</b></span>`;
+  const scale=Math.max(...months.map(o=>Math.max(o.sm3,o.lim||0)))*1.08||1;
+  $("months").innerHTML=months.map(o=>{const col=o.k===2?"var(--k2)":"var(--k1)";const tag=o.lim==null?`<span class="tag t0">limit yok · Kademe-1 varsayıldı</span>`:`<span class="tag t${o.k}">Kademe-${o.k}</span>`;
+    const left=o.lim!=null?(o.k===1?`Limite <b>${esc(f(o.lim-o.sm3,1))} Sm³</b> var`:`Limit <b>${esc(f(o.sm3-o.lim,1))} Sm³</b> aşıldı`):"";
+    return `<div class="mo"><div class="mo-h"><h3>${AYLAR[o.m]} <span style="font-weight:500;color:var(--ink2);font-size:15px">${o.d} gün</span></h3>${tag}</div>
+    <div class="track"><div class="fill" style="width:${(o.sm3/scale*100).toFixed(2)}%;background:${col}"></div>${o.lim!=null?`<div class="lim" style="left:${(o.lim/scale*100).toFixed(2)}%"><span>limit ${esc(f(o.lim,1))}</span></div>`:""}</div>
+    <div class="mo-f"><span><b>${esc(f(o.sm3,1))} Sm³</b> tüketim</span><span>${left}</span><span class="nw"><b>${esc(f(o.kwh))} kWh</b> · ${esc(tl(o.tl))}</span></div></div>`}).join("");
+  const rows=[["Kademe-1: "+f(k1.kwh)+" kWh",tl(k1.tl)],["Kademe-2: "+f(k2.kwh)+" kWh",tl(k2.tl)],["Tüketim bedeli",tl(tlSum)],["KDV (%"+f(kdv*100,0)+")",tl(kdvT)],["Fatura tutarı",tl(fat)],["Önceki yuvarlama / yuvarlama",f(yuv)+" / "+f(yNow)]];
+  $("bill").innerHTML=rows.map(r=>`<div><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("")+`<div class="sum"><span>Toplam ödenecek</span><span>${esc(tl(od))}</span></div>`+(Number.isFinite(gm)&&gm>0?`<div><span>Devlet desteği (tahmini)</span><span>${esc(tl(Math.max(0,r2(kwh*gm-fat))))}</span></div>`:"");
+  last={son:S.son,sonTarih:S.sonTarih,yNow};
+}
+$("carry").addEventListener("click",()=>{if(!last)return;S.ilk=last.son;S.ilkTarih=last.sonTarih;S.yuv=f(-last.yNow);S.son="";fill();save();calc();const m=$("carryMsg");m.hidden=false;m.textContent="Yeni dönem başlatıldı: önceki endeks ve tarih güncellendi. Faturanız gelince değerleri ona göre düzeltin.";$("son").focus()});
+$("reset").addEventListener("click",()=>{S=JSON.parse(JSON.stringify(DEF));S.sonTarih=iso(new Date());fill();save();calc();$("carryMsg").hidden=true});
+calc();
+}
+</script>
+</body>
+</html>
