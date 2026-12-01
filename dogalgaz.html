@@ -26,6 +26,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1311;--card:#151e1b;--ink:#e8efec;--ink2:#9fb0a8;--rule:#26332e;--band:#0a3a2f;--band2:#0f5543;--ok:#4fd08b;--oks:rgba(79,208,139,.15);--bad:#ff7d70;--bads:rgba(255,125,112,.15);--track:#24302c;--warn:#f0c060;--warnbg:#2a2412;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0c1311;--card:#151e1b;--ink:#e8efec;--ink2:#9fb0a8;--rule:#26332e;--band:#0a3a2f;--band2:#0f5543;--ok:#4fd08b;--oks:rgba(79,208,139,.15);--bad:#ff7d70;--bads:rgba(255,125,112,.15);--track:#24302c;--warn:#f0c060;--warnbg:#2a2412;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
 button,summary,.pill,.tile,h1{-webkit-user-select:none;user-select:none}
 .install{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px}
@@ -161,8 +162,8 @@ button.pri{background:var(--band);color:#fff;border-color:var(--band)}
       <div><label for="il">İl</label><select id="il"></select></div>
       <div><label for="ilkTarih">İlk okuma tarihi<small>Önceki faturanın son okuma tarihi</small></label><input type="date" id="ilkTarih"></div>
       <div><label for="ilk">İlk endeks<small>Önceki faturanın son endeksi</small></label><input id="ilk" inputmode="decimal"></div>
-      <div><label for="kat">Düzeltme katsayısı</label><input id="kat" inputmode="decimal"></div>
-      <div><label for="kcal">Üst ısıl değer (kcal/m³)</label><input id="kcal" inputmode="decimal"></div>
+      <div><label for="kat">Düzeltme katsayısı<small>Aksa sitesindeki hesaplamadan</small></label><input id="kat" inputmode="decimal"></div>
+      <div><label for="kcal">Üst ısıl değer (kcal/m³)<small>Aksa: Sm³ × 9155 ÷ düzeltilmiş tüketim</small></label><input id="kcal" inputmode="decimal"></div>
       <div><label for="p1">Kademe 1 fiyatı<small>TL/kWh, KDV hariç</small></label><input id="p1" inputmode="decimal"></div>
       <div><label for="p2">Kademe 2 fiyatı<small>TL/kWh, KDV hariç</small></label><input id="p2" inputmode="decimal"></div>
       <div><label for="kdv">KDV (%)</label><input id="kdv" inputmode="decimal"></div>
@@ -181,7 +182,8 @@ button.pri{background:var(--band);color:#fff;border-color:var(--band)}
       <li>Sm³ = düzeltilmiş × üst ısıl değer ÷ 9155. kWh = düzeltilmiş × üst ısıl değer ÷ 860,42.</li>
       <li>Tüketim, dönemdeki günlere eşit bölünür (ilk ve son gün dahil).</li>
       <li>Bir ayın tüketimi o ayın limitini aşarsa o ayın tamamı Kademe 2, aşmazsa Kademe 1 fiyatından hesaplanır.</li>
-      <li>Tüketim bedeline %20 KDV ve önceki yuvarlama eklenir, tutar üst tam liraya yuvarlanır.</li>
+      <li>Tüketim bedeline %20 KDV eklenir: toplam tutar. Gerçek faturada önceki yuvarlama eklenip üst tam liraya yuvarlanır.</li>
+      <li>Düzeltme katsayısı ve üst ısıl değer her dönem değişir. Varsayılanlar 01.12.2026'da Aksa sitesindeki hesaplamadan alındı (0,90622 ve 9.477,6 kcal/m³); 3.864 endeksle aynı sonucu verir: 2.428,06 TL.</li>
     </ol>
     <p>06.11.2026 faturanızla denendi: aynı sonuç, 1.100,00 TL. Fiyatlar o faturadan alındı; BOTAŞ değiştirirse Ayarlar'dan güncelleyin.</p></div>
   </details>
@@ -192,9 +194,11 @@ button.pri{background:var(--band);color:#fff;border-color:var(--band)}
 const LIM={"ADANA":[36.02,155.93],"AFYONKARAHİSAR":[283.85,421.66],"AĞRI":[435.72,607.6],"AMASYA":[252.21,366.63],"BALIKESİR":[193.1,313.16],"BATMAN":[232.33,402.94],"BAYBURT":[428.05,600.08],"BİLECİK":[232.12,356.39],"BOLU":[318.92,420.7],"BURSA":[183.3,281.66],"ÇANAKKALE":[108.47,223.39],"DÜZCE":[213.43,301.53],"ELAZIĞ":[283.57,439.69],"ESKİŞEHİR":[284.83,413],"GİRESUN":[108.85,204.58],"GÜMÜŞHANE":[344.05,486.68],"HATAY":[82.6,234.41],"KAYSERİ":[358.19,489.21],"MALATYA":[276.05,435.31],"MANİSA":[128.84,262.59],"MERSİN":[24.71,106.4],"ORDU":[122.4,222.69],"OSMANİYE":[59.92,192.06],"RİZE":[141.96,255.41],"SAMSUN":[122.57,219.1],"SAKARYA":[158.24,251.3],"SİİRT":[184.45,359.63],"SİVAS":[373.42,510.74],"ŞANLIURFA":[100.52,267.49],"TOKAT":[269.33,391.13],"TRABZON":[120.4,214.99],"VAN":[360.5,514.5],"ZONGULDAK":[150.5,243.51]};
 const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const DEF={il:"GÜMÜŞHANE",ilkTarih:"2026-11-05",ilk:"3721",son:"3790",sonTarih:iso(new Date()),kat:"0,89025",kcal:"9300,643",p1:"1,41702",p2:"2,10295",kdv:"20",yuv:"-0,91",gm:"4,6188",manual:{}};
+const DEF={il:"GÜMÜŞHANE",ilkTarih:"2026-11-05",ilk:"3721",son:"3790",sonTarih:iso(new Date()),kat:"0,90622",kcal:"9477,6",p1:"1,41749",p2:"2,10295",kdv:"20",yuv:"-0,91",gm:"4,6188",manual:{}};
 const KEY="dg-fatura-v1";let S;
-try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=Object.assign({},DEF)}
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
+if(!(saved.v>=2)){delete saved.kat;delete saved.kcal;delete saved.p1}
+S=Object.assign({},DEF,saved,{v:2});
 if(!S.manual)S.manual={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -250,7 +254,7 @@ function calc(){
     o.tl=r2(o.kwh*(o.k===2?p2:p1));const t=K[o.k-1];t.kwh=r2(t.kwh+o.kwh);t.tl=r2(t.tl+o.tl);tb=r2(tb+o.tl)});
   const kdvT=r2(tb*kdv),fat=r2(tb+kdvT),ara=r2(fat+yuv),od=Math.max(0,Math.ceil(ara-1e-9)),yNow=r2(od-ara);
   $("warns").innerHTML=W.map(w=>`<div class="warn">${esc(w)}</div>`).join("");
-  $("tot").textContent=f(od,0)+" TL";
+  $("tot").textContent=f(fat)+" TL";
   $("tM3").textContent=f(m3,0);$("tKwh").textContent=f(kwh,0);$("tGun").textContent=D+" gün";$("tGunL").textContent=fd(a).slice(0,5)+" – "+fd(b).slice(0,5);
   const known=months.filter(o=>o.lim!=null&&o.lim>0);
   const ratio=known.length?Math.max(...known.map(o=>o.sm3/o.lim)):0;
@@ -263,7 +267,7 @@ function calc(){
   $("months").innerHTML=months.map(o=>{const col=o.k===2?"var(--bad)":"var(--ok)";return `<div class="mo"><div class="mo-h"><span><b>${AYLAR[o.m]}</b> · ${o.d} gün</span><span class="pill ${o.k===2?"p2":"p1"}" style="margin:0;padding:1px 10px;font-size:13px">Kademe ${o.k}</span></div>
     <div class="bar"><i style="width:${(o.sm3/mx*100).toFixed(1)}%;background:${col}"></i>${o.lim!=null?`<u style="left:${(o.lim/mx*100).toFixed(1)}%"></u>`:""}</div>
     <div class="mo-f">${esc(f(o.sm3,1))} Sm³ kullanıldı${o.lim!=null?" · limit "+esc(f(o.lim,1))+" Sm³":" · limit bilinmiyor"} · ${esc(f(o.tl))} TL</div></div>`}).join("");
-  const R1=[[`<span class="dot" style="background:var(--ok)"></span>Kademe 1 · ${esc(f(K[0].kwh))} kWh`,f(K[0].tl)+" TL"],[`<span class="dot" style="background:var(--bad)"></span>Kademe 2 · ${esc(f(K[1].kwh))} kWh`,f(K[1].tl)+" TL"],["Tüketim bedeli",f(tb)+" TL","strong"],["KDV (%"+esc(f(kdv*100,0))+")",f(kdvT)+" TL"],["Fatura tutarı",f(fat)+" TL","strong"],["Önceki yuvarlama / yuvarlama",f(yuv)+" / "+f(yNow)],["Toplam ödenecek",f(od)+" TL","total"]];
+  const R1=[[`<span class="dot" style="background:var(--ok)"></span>Kademe 1 · ${esc(f(K[0].kwh))} kWh`,f(K[0].tl)+" TL"],[`<span class="dot" style="background:var(--bad)"></span>Kademe 2 · ${esc(f(K[1].kwh))} kWh`,f(K[1].tl)+" TL"],["Tüketim bedeli",f(tb)+" TL","strong"],["KDV (%"+esc(f(kdv*100,0))+")",f(kdvT)+" TL"],["Toplam tutar",f(fat)+" TL","total"],["Faturada yuvarlamayla (önceki "+f(yuv)+")",f(od)+" TL"]];
   $("rows").innerHTML=R1.map(r=>`<div${r[2]?` class="${r[2]}"`:""}><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("");
   const R2=[["İlk okuma",fd(a)],["Son okuma",fd(b)],["İlk / son endeks",f(ilk,3)+" / "+f(son,3)],["Ölçülen hacim (m³)",f(m3)],["Düzeltme katsayısı",f(kat,5)],["Düzeltilmiş tüketim",f(duz)],["Üst ısıl değer (kcal/m³)",f(kcal,3)],["Tüketim (Sm³)",f(sm3)],["Enerji (kWh)",f(kwh)]];
   $("rows2").innerHTML=R2.map(r=>`<div><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("");
