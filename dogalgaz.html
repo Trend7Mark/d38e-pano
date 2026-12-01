@@ -187,7 +187,7 @@ button.pri{background:var(--band);color:#fff;border-color:var(--band)}
       <li>Tüketim, dönemdeki günlere eşit bölünür (ilk ve son gün dahil).</li>
       <li>Bir ayın tüketimi o ayın limitini aşarsa o ayın tamamı Kademe 2, aşmazsa Kademe 1 fiyatından hesaplanır.</li>
       <li>Tüketim bedeline %20 KDV eklenir: toplam tutar. Gerçek faturada önceki yuvarlama eklenip üst tam liraya yuvarlanır.</li>
-      <li>Düzeltme katsayısı ve üst ısıl değer girmeniz gerekmez. İkisi de Aksa’nın sitesindeki resmi “Üst Isıl ve Hacim Düzeltme Katsayıları” tablosundan alınır. Bu tablo her gün kendiliğinden yenilenir. Katsayı her ay için tablodaki değerdir; o ay henüz yayımlanmadıysa önceki yılın aynı ayı kullanılır (yıldan yıla neredeyse aynıdır). Üst ısıl değer, ay bitmeden bilinmediği için son 12 ayın ortalamasıdır.</li>
+      <li>Düzeltme katsayısı ve üst ısıl değer girmeniz gerekmez. İkisi de Aksa’nın sitesindeki resmi “Üst Isıl ve Hacim Düzeltme Katsayıları” tablosundan alınır. Bu tablo her gün kendiliğinden yenilenir. Katsayı her ay için tablodaki değerdir; o ay henüz yayımlanmadıysa önceki yılın aynı ayı kullanılır (yıldan yıla neredeyse aynıdır). Üst ısıl değer, ay bitmeden kesinleşmediği için bilinen en son ayın değeridir. Aksa’nın tabloya henüz koymadığı Ekim–Kasım 2026 değerleri faturanızdan ve Aksa’nın hesaplama ekranından alındı; tablo yayınlanınca onlar kullanılır.</li>
     </ol>
     <p>06.11.2026 faturanızla denendi: aynı sonuç, 1.100,00 TL. Fiyatlar o faturadan alındı; BOTAŞ değiştirirse Ayarlar'dan güncelleyin.</p></div>
   </details>
@@ -213,9 +213,14 @@ function haber(){let gor=null;try{gor=localStorage.getItem("dg-kat-gor")}catch(e
   if(son&&gor&&son>gor){const n=$("news");n.innerHTML=`<span><b>Yeni katsayılar geldi.</b> Aksa ${esc(ayAd(son))} değerlerini yayınladı; hesap otomatik güncellendi.</span><button type="button" aria-label="Kapat">×</button>`;n.hidden=false;n.querySelector("button").onclick=()=>{n.hidden=true;try{localStorage.setItem("dg-kat-gor",son)}catch(e){}}}
   else if(son&&!gor){try{localStorage.setItem("dg-kat-gor",son)}catch(e){}}}
 async function katYukle(){for(const u of KAT_URLS){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)continue;const j=await r.json();if(!j||!j.iller||!j.iller["GÜMÜŞHANE"])continue;KT=j;try{localStorage.setItem("dg-katsayi",JSON.stringify(j))}catch(e){}calc();break}catch(e){}}haber()}
-const katTab=il=>(KT.iller&&KT.iller[il])||KAT_EMB[il]||null;
+// Aksa'nın tabloda henüz yayınlamadığı, fatura ve Aksa hesaplama ekranından bilinen değerler.
+// Tablo o ayı yayınlayınca tablodaki değer kullanılır.
+// 2026-11: Aksa ekranı 01.12.2026 (0,90622; 1.427,44 kWh / 129,59 → 9.477,6 kcal)
+// 2026-10: 06.11.2026 faturası (dönem 0,89025 ve 9.300,643'ten Kasım çıkarılarak)
+const BILINEN={"GÜMÜŞHANE":{"2026-10":[0.88678,9262.2],"2026-11":[0.90622,9477.6]}};
+const katTab=il=>{const t=(KT.iller&&KT.iller[il])||KAT_EMB[il]||null,b=BILINEN[il];return t||b?Object.assign({},b||{},t||{}):null};
 function katAy(il,y,m){const t=katTab(il);if(!t)return null;for(let yy=y;yy>=y-6;yy--){const v=t[yy+"-"+String(m+1).padStart(2,"0")];if(v)return v[0]}return null}
-function ofidOrt(il){const t=katTab(il);if(!t)return null;const ks=Object.keys(t).sort().slice(-12);if(!ks.length)return null;return Math.round(ks.reduce((x,k)=>x+t[k][1],0)/ks.length*10)/10}
+function ofidSon(il){const t=katTab(il);if(!t)return null;const k=Object.keys(t).sort().reverse().find(k=>t[k][1]);return k?{v:t[k][1],k}:null}
 const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const DEF={il:"GÜMÜŞHANE",ilkTarih:"2026-11-05",ilk:"3721",son:"3790",sonTarih:iso(new Date()),kat:"",kcal:"",p1:"1,41749",p2:"2,10295",kdv:"20",yuv:"-0,91",gm:"4,6188",manual:{}};
@@ -272,7 +277,7 @@ function calc(){
   const kAy=months.map(o=>katAy(S.il,o.y,o.m));
   const katTabV=kAy.every(v=>v!=null)?Math.round(months.reduce((x,o,i)=>x+kAy[i]*o.d,0)/D*1e5)/1e5:null;
   const katAuto=katTabV??Math.round(Math.min(0.95,Math.max(0.85,K_0+K_B*(tAvg-K_T0)))*1e5)/1e5;
-  const ofA=ofidOrt(S.il)??KCAL_AUTO;
+  const ofS=ofidSon(S.il),ofA=ofS?ofS.v:KCAL_AUTO;
   const katA=!(katM>0),kcalA=!(kcalM>0),kat=katA?katAuto:katM,kcal=kcalA?ofA:kcalM;
   $("kat").placeholder="otomatik "+f(katAuto,5);$("kcal").placeholder="otomatik "+f(ofA,1);
   $("limRows").innerHTML=months.map(o=>`<div class="lr" style="padding:8px 18px"><label>${AYLAR[o.m]} ${o.y} limiti<small>Sm³/ay${o.daily!=null?" · günlük "+esc(f(o.daily)):" · bilinmiyor"}</small></label><input data-k="${esc(o.L.k)}" inputmode="decimal" value="${o.L.v!=null?esc(f(o.L.v)):""}"></div>`).join("");
@@ -301,7 +306,7 @@ function calc(){
     <div class="mo-f">${esc(f(o.sm3,1))} Sm³ kullanıldı${o.lim!=null?" · limit "+esc(f(o.lim,1))+" Sm³":" · limit bilinmiyor"} · ${esc(f(o.tl))} TL</div></div>`}).join("");
   const R1=[[`<span class="dot" style="background:var(--ok)"></span>Kademe 1 · ${esc(f(K[0].kwh))} kWh`,f(K[0].tl)+" TL"],[`<span class="dot" style="background:var(--bad)"></span>Kademe 2 · ${esc(f(K[1].kwh))} kWh`,f(K[1].tl)+" TL"],["Tüketim bedeli",f(tb)+" TL","strong"],["KDV (%"+esc(f(kdv*100,0))+")",f(kdvT)+" TL"],["Toplam tutar",f(fat)+" TL","total"],["Faturada yuvarlamayla (önceki "+f(yuv)+")",f(od)+" TL"]];
   $("rows").innerHTML=R1.map(r=>`<div${r[2]?` class="${r[2]}"`:""}><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("");
-  const R2=[["İlk okuma",fd(a)],["Son okuma",fd(b)],["İlk / son endeks",f(ilk,3)+" / "+f(son,3)],["Ölçülen hacim (m³)",f(m3)],["Düzeltme katsayısı"+(katA?(katTabV!=null?" (Aksa tablosu)":" (tahmini)"):""),f(kat,5)],["Düzeltilmiş tüketim",f(duz)],["Üst ısıl değer"+(kcalA?" (son 12 ay ort.)":""),f(kcal,1)],["Tüketim (Sm³)",f(sm3)],["Enerji (kWh)",f(kwh)]];
+  const R2=[["İlk okuma",fd(a)],["Son okuma",fd(b)],["İlk / son endeks",f(ilk,3)+" / "+f(son,3)],["Ölçülen hacim (m³)",f(m3)],["Düzeltme katsayısı"+(katA?(katTabV!=null?" (Aksa tablosu)":" (tahmini)"):""),f(kat,5)],["Düzeltilmiş tüketim",f(duz)],["Üst ısıl değer"+(kcalA&&ofS?" (son bilinen: "+ayAd(ofS.k)+")":""),f(kcal,1)],["Tüketim (Sm³)",f(sm3)],["Enerji (kWh)",f(kwh)]];
   $("rows2").innerHTML=R2.map(r=>`<div><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("");
   let ft="";
   if(Number.isFinite(gm)&&gm>0){const full=r2(kwh*gm);ft+=`<p>Desteksiz bedel yaklaşık ${esc(f(full))} TL; devlet desteği yaklaşık ${esc(f(Math.max(0,full-fat)))} TL.</p>`}
