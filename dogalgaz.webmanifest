@@ -1,0 +1,18 @@
+{
+  "name": "Doğalgaz Faturam",
+  "short_name": "Doğalgaz",
+  "description": "Sayaç endeksinden kademeli fiyata göre aylık doğalgaz faturası tahmini",
+  "id": "./dogalgaz.html",
+  "start_url": "./dogalgaz.html",
+  "scope": "./dogalgaz",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "tr",
+  "background_color": "#eef2f0",
+  "theme_color": "#13715a",
+  "icons": [
+    { "src": "dogalgaz-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "dogalgaz-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "dogalgaz-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

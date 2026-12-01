@@ -3,81 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#13715a">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Doğalgaz">
+<link rel="manifest" href="dogalgaz.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="dogalgaz-192.png">
+<link rel="apple-touch-icon" href="dogalgaz-180.png">
 <title>Doğalgaz Fatura Hesabı</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* VOICE everyday, plain
-   IDEA the printed gas bill itself: label on the left, value on the right, ruled rows
-   PICTURE the bill sheet, filled live from the meter reading
-   COLOUR white paper, black ink, grey rules; green/red only for the tier words
-   TYPE Inter throughout, tabular figures
-   LAYOUT one narrow sheet centred; same on phone, no sticky bars */
-:root{--bg:#eef0f2;--paper:#fff;--ink:#16181b;--ink2:#5b636d;--rule:#d5d9de;--head:#f4f5f7;--ok:#1d7a45;--bad:#c0392b;--warn:#8a5a00;--warnbg:#fff6e0}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1013;--paper:#181b1f;--ink:#eceff2;--ink2:#a2aab4;--rule:#30353c;--head:#1f2328;--ok:#5cc98a;--bad:#ff7b6b;--warn:#f0c060;--warnbg:#2a2412;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0e1013;--paper:#181b1f;--ink:#eceff2;--ink2:#a2aab4;--rule:#30353c;--head:#1f2328;--ok:#5cc98a;--bad:#ff7b6b;--warn:#f0c060;--warnbg:#2a2412;color-scheme:dark}
+/* VOICE everyday, friendly
+   IDEA a home gas meter's dial: how close this period runs to the Kademe-1 limit, with the bill printed beneath
+   PICTURE a half-circle gauge filling green to the limit and red past it, the amount to pay in its centre
+   COLOUR pale grey-green ground, deep pine band, leaf green (Kademe 1), brick red (Kademe 2)
+   TYPE Manrope display + Inter text
+   LAYOUT one column card stack over a full-width band; laptop gets gauge beside inputs */
+:root{--bg:#eef2f0;--card:#fff;--ink:#13201b;--ink2:#56645e;--rule:#dde4e0;--band:#0d4f3f;--band2:#13715a;--ok:#1f9d5c;--oks:rgba(31,157,92,.12);--bad:#d2453a;--bads:rgba(210,69,58,.12);--track:#e2e9e5;--warn:#8a5a00;--warnbg:#fff4d9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1311;--card:#151e1b;--ink:#e8efec;--ink2:#9fb0a8;--rule:#26332e;--band:#0a3a2f;--band2:#0f5543;--ok:#4fd08b;--oks:rgba(79,208,139,.15);--bad:#ff7d70;--bads:rgba(255,125,112,.15);--track:#24302c;--warn:#f0c060;--warnbg:#2a2412;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1311;--card:#151e1b;--ink:#e8efec;--ink2:#9fb0a8;--rule:#26332e;--band:#0a3a2f;--band2:#0f5543;--ok:#4fd08b;--oks:rgba(79,208,139,.15);--bad:#ff7d70;--bads:rgba(255,125,112,.15);--track:#24302c;--warn:#f0c060;--warnbg:#2a2412;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
-.wrap{max-width:560px;margin:0 auto;padding-block:16px 40px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
-.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:4px}
-.title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 16px;border-bottom:2px solid var(--ink)}
-h1{font-size:19px;font-weight:700;margin:0;letter-spacing:.01em}
-.title span{font-size:14px;color:var(--ink2)}
-.inp{padding:14px 16px;display:grid;gap:12px;border-bottom:1px solid var(--rule)}
-.inp label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
-.inp input{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums;text-align:right;width:11em;max-width:60%;padding:10px 12px;border:1.5px solid var(--ink2);border-radius:6px;background:var(--paper);color:var(--ink)}
-.inp input[type=date]{font-size:17px}
-.inp input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 18%,transparent)}
-.pay{display:grid;gap:2px;padding:14px 16px;background:var(--head);border-bottom:1px solid var(--rule)}
-.pay span{font-weight:600;font-size:14px;color:var(--ink2)}
-.pay b{font-size:34px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kad{padding:10px 16px;border-bottom:1px solid var(--rule);font-size:15px}
-.kad p{margin:2px 0}
-.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
-.rows div{display:flex;justify-content:space-between;gap:12px;padding:7px 16px;border-bottom:1px solid var(--rule);font-size:15px}
-.rows div span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+button,summary,.pill,.tile,h1{-webkit-user-select:none;user-select:none}
+.install{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px}
+.install img{width:44px;height:44px;border-radius:11px;flex:none}
+.install div{flex:1;font-size:14px;color:var(--ink2)}
+.install b{display:block;color:var(--ink);font-size:15px}
+.install button{padding:8px 12px;min-height:40px}
+.install .x{border:0;background:transparent;color:var(--ink2);font-size:20px;padding:4px 8px}
+@media (display-mode:standalone){.install{display:none!important}}
+.band{background:linear-gradient(160deg,var(--band2),var(--band));color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.in{max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+h1{font:800 clamp(26px,6vw,34px)/1.05 Manrope,sans-serif;letter-spacing:-.02em;margin:0}
+.brand p{margin:4px 0 0;color:rgba(255,255,255,.78);font-size:15px}
+main{margin-top:-52px;padding-bottom:36px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(13,79,63,.08);margin-bottom:14px}
+.top{display:grid;gap:0}
+@media(min-width:700px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.inp{border-right:1px solid var(--rule)}}
+.inp{padding:18px;display:grid;gap:14px;align-content:start}
+.inp label{display:block;font-size:14px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.digits{display:flex;align-items:center;background:var(--bg);border:2px solid var(--rule);border-radius:12px;padding:4px 12px}
+.digits:focus-within{border-color:var(--ok)}
+.digits input{flex:1;width:100%;border:0;background:transparent;color:var(--ink);font:800 32px/1.2 Manrope,sans-serif;letter-spacing:.04em;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+.digits span{color:var(--ink2);font-weight:600}
+.inp input[type=date]{width:100%;font:600 17px Inter,sans-serif;padding:11px 12px;border:2px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink)}
+.prev{font-size:14px;color:var(--ink2)}
+.prev b{color:var(--ink)}
+.gauge{padding:14px 18px 18px;text-align:center}
+.gwrap{position:relative;max-width:300px;margin:0 auto}
+.gwrap svg{display:block;width:100%;height:auto}
+.gtxt{position:absolute;left:0;right:0;bottom:4px}
+.gtxt small{display:block;font-size:13px;color:var(--ink2);font-weight:600}
+.gtxt b{font:800 clamp(30px,8vw,38px)/1.1 Manrope,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.pill{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:99px;font-weight:700;font-size:15px}
+.p1{background:var(--oks);color:var(--ok)}.p2{background:var(--bads);color:var(--bad)}
+.gnote{margin:8px 0 0;font-size:14px;color:var(--ink2)}
+.gnote b{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border-radius:14px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tile svg{display:block;margin-bottom:6px}
+.tile b{display:block;font:800 19px Manrope,sans-serif;white-space:nowrap}
+.tile span{font-size:13px;color:var(--ink2)}
+.sec{padding:16px 18px}
+.sec h2{font:800 18px Manrope,sans-serif;margin:0 0 12px;letter-spacing:-.01em}
+.mo{margin-bottom:14px}
+.mo:last-child{margin-bottom:0}
+.mo-h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;margin-bottom:6px}
+.mo-h b{font-weight:700}
+.bar{position:relative;height:12px;border-radius:99px;background:var(--track)}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width .4s ease}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);text-decoration:none}
+.mo-f{font-size:13px;color:var(--ink2);margin-top:6px}
+.rows>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.rows>div:last-child{border-bottom:0}
+.rows span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .rows .strong{font-weight:700}
-.foot{padding:12px 16px;font-size:14px;color:var(--ink2)}
+.rows .total{font-weight:800;font-size:18px;border-top:2px solid var(--ink);border-bottom:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.foot{font-size:14px;color:var(--ink2);padding:0 6px}
 .foot p{margin:0 0 6px}
-.warn{margin:10px 16px 0;padding:9px 12px;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px}
-details{background:var(--paper);border:1px solid var(--rule);border-radius:4px;margin-top:12px}
-summary{cursor:pointer;font-weight:600;padding:14px 16px;min-height:48px}
-.set>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;border-top:1px solid var(--rule)}
+.warn{padding:10px 14px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:14px;margin-bottom:10px}
+details{background:var(--card);border-radius:14px;margin-top:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+summary{cursor:pointer;font:700 16px Manrope,sans-serif;padding:15px 18px;min-height:48px}
+.set>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 18px;border-top:1px solid var(--rule)}
 .set label{font-size:15px}
 .set small{display:block;color:var(--ink2);font-size:13px}
-.set input,.set select{font:16px Inter,sans-serif;text-align:right;width:9.5em;flex:none;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink)}
+.set input,.set select{font:16px Inter,sans-serif;text-align:right;width:9.5em;flex:none;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
 .set select{text-align:left}
-.btns{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--rule)}
-button{font:600 15px Inter,sans-serif;padding:10px 14px;min-height:44px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
-button.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.how{padding:0 16px 14px;font-size:15px;color:var(--ink2)}
+.lr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--rule)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid var(--rule)}
+button{font:600 15px Inter,sans-serif;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--band);color:#fff;border-color:var(--band)}
+.how{padding:0 18px 14px;font-size:15px;color:var(--ink2)}
 .how ol{padding-left:20px;margin:0}
 .how li{margin-bottom:6px}
-.msg{padding:0 16px 12px;font-size:14px;color:var(--ok)}
+.msg{padding:0 18px 12px;font-size:14px;color:var(--ok)}
+.sub2{box-shadow:none;margin:6px -18px -16px;border-top:1px solid var(--rule);border-radius:0 0 18px 18px}
+.sub2 summary{font-size:15px}
+.sub2 .rows{padding:0 18px 10px}
+@media (prefers-reduced-motion:reduce){.bar i,#garc{transition:none!important}}
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <div class="sheet">
-    <div class="title"><h1>DOĞALGAZ FATURAM</h1><span id="il-ad">Tahmini</span></div>
+<header class="band"><div class="in brand">
+  <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="rgba(255,255,255,.14)"/><path d="M23 9c1 6-7 9-7 17a7 7 0 0 0 14 0c0-4-2-6-3-8 0 3-1 5-3 5 2-5 0-10-1-14z" fill="#7fe0a8"/><path d="M23 22c2 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z" fill="#fff"/></svg>
+  <div><h1>Doğalgaz faturam</h1><p id="sub">Kademeli fiyata göre tahmini fatura</p></div>
+</div></header>
+
+<main><div class="in">
+  <div class="card top">
     <div class="inp">
-      <label for="son">Son endeks (m³)<input id="son" inputmode="decimal" autocomplete="off"></label>
-      <label for="sonTarih">Son okuma tarihi<input type="date" id="sonTarih"></label>
+      <div><label for="son">Sayaçtaki endeks</label><div class="digits"><input id="son" inputmode="decimal" autocomplete="off"><span>m³</span></div></div>
+      <div><label for="sonTarih">Okuma tarihi</label><input type="date" id="sonTarih"></div>
+      <div class="prev" id="prev"></div>
     </div>
-    <div id="warns"></div>
-    <div class="pay"><span>TOPLAM ÖDENECEK TUTAR</span><b id="tot">—</b></div>
-    <div class="kad" id="kad"></div>
-    <div class="rows" id="rows"></div>
-    <div class="foot" id="foot"></div>
+    <div class="gauge">
+      <div class="gwrap">
+        <svg viewBox="0 0 240 140" aria-hidden="true">
+          <path d="M20 125 A100 100 0 0 1 220 125" fill="none" stroke="var(--track)" stroke-width="18" stroke-linecap="round"/>
+          <path id="gK2" d="" fill="none" stroke="var(--bads)" stroke-width="18"/>
+          <path id="garc" d="M20 125 A100 100 0 0 1 220 125" fill="none" stroke="var(--ok)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray .5s ease"/>
+          <line id="gmark" stroke="var(--ink)" stroke-width="3"/>
+          <text id="gmt" font-size="12" font-weight="700" fill="var(--ink2)" text-anchor="middle">limit</text>
+        </svg>
+        <div class="gtxt"><small>Ödenecek tutar</small><b id="tot">—</b></div>
+      </div>
+      <span class="pill p1" id="pill">—</span>
+      <p class="gnote" id="gnote"></p>
+    </div>
   </div>
 
-  <details id="setBox">
+  <div class="card install" id="install" hidden><img src="dogalgaz-192.png" alt=""><div><b>Uygulama olarak ekle</b><span id="insTxt">Ana ekrandan tek dokunuşla açılır, internet olmadan da çalışır.</span></div><button class="pri" id="insBtn" type="button" hidden>Ekle</button><button class="x" id="insX" type="button" aria-label="Kapat">×</button></div>
+
+  <div id="warns"></div>
+
+  <div class="tiles">
+    <div class="tile"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="var(--ok)" stroke-width="2"/><path d="M7 12h10" stroke="var(--ok)" stroke-width="2"/></svg><b id="tM3">—</b><span>sayaç m³</span></div>
+    <div class="tile"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6z" fill="var(--ok)"/></svg><b id="tKwh">—</b><span>kWh enerji</span></div>
+    <div class="tile"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="var(--ok)" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="var(--ok)" stroke-width="2"/></svg><b id="tGun">—</b><span id="tGunL">gün</span></div>
+  </div>
+
+  <div class="card sec"><h2>Aylara göre limit</h2><div id="months"></div></div>
+  <div class="card sec"><h2>Fatura dökümü</h2><div class="rows" id="rows"></div>
+    <details class="sub2"><summary>Sayaç ve enerji ayrıntısı</summary><div class="rows" id="rows2"></div></details>
+  </div>
+  <div class="foot" id="foot"></div>
+
+  <details>
     <summary>Ayarlar</summary>
     <div class="set">
       <div><label for="il">İl</label><select id="il"></select></div>
@@ -90,7 +168,7 @@ button.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
       <div><label for="kdv">KDV (%)</label><input id="kdv" inputmode="decimal"></div>
       <div><label for="yuv">Önceki yuvarlama (TL)</label><input id="yuv" inputmode="decimal"></div>
       <div><label for="gm">Desteksiz maliyet<small>TL/kWh, KDV dahil</small></label><input id="gm" inputmode="decimal"></div>
-      <div id="limRows"></div>
+      <div id="limRows" style="display:block"></div>
     </div>
     <div class="btns"><button class="pri" id="carry" type="button">Yeni dönemi başlat</button><button id="reset" type="button">Varsayılanlar</button></div>
     <p class="msg" id="carryMsg" hidden></p>
@@ -107,7 +185,7 @@ button.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
     </ol>
     <p>06.11.2026 faturanızla denendi: aynı sonuç, 1.100,00 TL. Fiyatlar o faturadan alındı; BOTAŞ değiştirirse Ayarlar'dan güncelleyin.</p></div>
   </details>
-</div>
+</div></main>
 
 <script>
 {
@@ -135,6 +213,13 @@ const fill=()=>fields.forEach(k=>{$(k).value=S[k]});
 fill();
 fields.forEach(k=>$(k).addEventListener("input",()=>{S[k]=$(k).value;save();calc()}));
 
+const GMAX=1.5,cx=120,cy=125,R=100;
+const pt=t=>{const a=Math.PI*(1-t);return[cx+R*Math.cos(a),cy-R*Math.sin(a)]};
+{const t=1/GMAX,[x,y]=pt(t),[x2,y2]=pt(1);$("gK2").setAttribute("d",`M${x.toFixed(1)} ${y.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+ const a=Math.PI*(1-t),c=Math.cos(a),s=Math.sin(a),m=$("gmark");m.setAttribute("x1",(cx+(R-14)*c).toFixed(1));m.setAttribute("y1",(cy-(R-14)*s).toFixed(1));m.setAttribute("x2",(cx+(R+14)*c).toFixed(1));m.setAttribute("y2",(cy-(R+14)*s).toFixed(1));
+ const g=$("gmt");g.setAttribute("x",(cx+(R+24)*c).toFixed(1));g.setAttribute("y",(cy-(R+24)*s+4).toFixed(1))}
+function gauge(r,k){const t=Math.max(0,Math.min(1,(r||0)/GMAX)),a=$("garc");a.setAttribute("stroke-dasharray",(t*100).toFixed(2)+" 100");a.setAttribute("stroke",k===2?"var(--bad)":"var(--ok)")}
+
 function limitFor(y,m){
   const k=S.il+"|"+y+"-"+(m+1),man=num(S.manual[k]);
   if(Number.isFinite(man)&&man>0)return{v:man,k};
@@ -142,21 +227,22 @@ function limitFor(y,m){
   return{v:row&&(m===10||m===11)?row[m-10]:null,k};
 }
 let last=null;
-function clear(msg){$("warns").innerHTML=`<div class="warn">${esc(msg)}</div>`;$("tot").textContent="—";$("kad").innerHTML="";$("rows").innerHTML="";$("foot").innerHTML="";last=null}
+function clear(msg){$("warns").innerHTML=`<div class="warn">${esc(msg)}</div>`;["tot","tM3","tKwh","tGun"].forEach(i=>$(i).textContent="—");$("pill").textContent="—";$("pill").className="pill p1";$("gnote").textContent="";$("months").innerHTML="";$("rows").innerHTML="";$("rows2").innerHTML="";$("foot").innerHTML="";gauge(0,1);last=null}
 function calc(){
   const W=[];
   const ilk=num(S.ilk),son=num(S.son),kat=num(S.kat),kcal=num(S.kcal),p1=num(S.p1),p2=num(S.p2),kdv=num(S.kdv)/100,yuv=num(S.yuv)||0,gm=num(S.gm);
   const a=pd(S.ilkTarih),b=pd(S.sonTarih);
-  $("il-ad").textContent=title(S.il);
+  $("sub").textContent=title(S.il)+" · kademeli fiyata göre tahmin";
+  $("prev").innerHTML=`Önceki endeks <b>${esc(f(ilk,3))}</b> · ${a?fd(a):"—"}`;
   if(!a||!b)return clear("Okuma tarihlerini girin.");
-  if(b<a)return clear("Son okuma tarihi, ilk okuma tarihinden ("+fd(a)+") önce olamaz.");
+  if(b<a)return clear("Okuma tarihi, ilk okuma tarihinden ("+fd(a)+") önce olamaz.");
   if(![ilk,kat,kcal,p1,p2,kdv].every(Number.isFinite))return clear("Ayarlarda eksik ya da hatalı bir değer var.");
   const D=Math.round((b-a)/864e5)+1,months=[];let c=new Date(a);
   while(c<=b){const y=c.getUTCFullYear(),m=c.getUTCMonth(),end=new Date(Date.UTC(y,m,dim(y,m))),e=end<b?end:b,d=Math.round((e-c)/864e5)+1,L=limitFor(y,m),daily=L.v?r2(L.v/dim(y,m)):null;months.push({y,m,d,L,daily,lim:daily!=null?r2(daily*d):null});c=new Date(Date.UTC(y,m+1,1))}
-  $("limRows").innerHTML=months.map(o=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0"><label>${AYLAR[o.m]} ${o.y} limiti<small>Sm³/ay${o.daily!=null?" · günlük "+esc(f(o.daily)):" · bilinmiyor"}</small></label><input data-k="${esc(o.L.k)}" inputmode="decimal" value="${o.L.v!=null?esc(f(o.L.v)):""}"></div>`).join("");
+  $("limRows").innerHTML=months.map(o=>`<div class="lr" style="padding:8px 18px"><label>${AYLAR[o.m]} ${o.y} limiti<small>Sm³/ay${o.daily!=null?" · günlük "+esc(f(o.daily)):" · bilinmiyor"}</small></label><input data-k="${esc(o.L.k)}" inputmode="decimal" value="${o.L.v!=null?esc(f(o.L.v)):""}"></div>`).join("");
   $("limRows").querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{S.manual[inp.dataset.k]=inp.value;save();calc()}));
   if(!Number.isFinite(son))return clear("Sayaçtaki endeksi girin.");
-  if(son<ilk)W.push("Son endeks, ilk endeksten ("+f(ilk,3)+") küçük olamaz.");
+  if(son<ilk)W.push("Endeks, önceki endeksten ("+f(ilk,3)+") küçük olamaz.");
   const m3=Math.max(0,son-ilk),duz=r2(m3*kat),sm3=r2(duz*kcal/9155),kwh=r2(duz*kcal/860.42);
   let left=kwh,tb=0;const K=[{kwh:0,tl:0},{kwh:0,tl:0}];
   months.forEach((o,i)=>{o.sm3=sm3*o.d/D;o.kwh=i===months.length-1?r2(left):r2(kwh*o.d/D);left-=o.kwh;
@@ -164,14 +250,25 @@ function calc(){
     o.tl=r2(o.kwh*(o.k===2?p2:p1));const t=K[o.k-1];t.kwh=r2(t.kwh+o.kwh);t.tl=r2(t.tl+o.tl);tb=r2(tb+o.tl)});
   const kdvT=r2(tb*kdv),fat=r2(tb+kdvT),ara=r2(fat+yuv),od=Math.max(0,Math.ceil(ara-1e-9)),yNow=r2(od-ara);
   $("warns").innerHTML=W.map(w=>`<div class="warn">${esc(w)}</div>`).join("");
-  $("tot").textContent=f(od)+" TL";
-  $("kad").innerHTML=months.map(o=>`<p>${AYLAR[o.m]} (${o.d} gün): ${esc(f(o.sm3,1))} Sm³${o.lim!=null?" / limit "+esc(f(o.lim,1)):""} → <span class="${o.k===2?"bad":"ok"}">Kademe ${o.k}</span></p>`).join("");
-  const R=[["İlk okuma tarihi",fd(a)],["Son okuma tarihi",fd(b)],["İlk endeks",f(ilk,3)],["Son endeks",f(son,3)],["Sayaçtan ölçülen hacim (m³)",f(m3)],["Düzeltme katsayısı",f(kat,5)],["Düzeltilmiş tüketim",f(duz)],["Üst ısıl değer (kcal/m³)",f(kcal,3)],["Tüketim miktarı (Sm³)",f(sm3)],["Tüketim enerji miktarı (kWh)",f(kwh)],["Kademe 1: "+f(K[0].kwh)+" kWh",f(K[0].tl)+" TL"],["Kademe 2: "+f(K[1].kwh)+" kWh",f(K[1].tl)+" TL"],["Tüketim bedeli",f(tb)+" TL",1],["KDV (%"+f(kdv*100,0)+")",f(kdvT)+" TL"],["Fatura tutarı",f(fat)+" TL",1],["Önceki yuvarlama / yuvarlama",f(yuv)+" / "+f(yNow)]];
-  $("rows").innerHTML=R.map(r=>`<div${r[2]?' class="strong"':""}><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("");
-  const minD=months.filter(o=>o.daily!=null).reduce((x,o)=>Math.min(x,o.daily),Infinity);
+  $("tot").textContent=f(od,0)+" TL";
+  $("tM3").textContent=f(m3,0);$("tKwh").textContent=f(kwh,0);$("tGun").textContent=D+" gün";$("tGunL").textContent=fd(a).slice(0,5)+" – "+fd(b).slice(0,5);
+  const known=months.filter(o=>o.lim!=null&&o.lim>0);
+  const ratio=known.length?Math.max(...known.map(o=>o.sm3/o.lim)):0;
+  const anyK2=months.some(o=>o.k===2);
+  gauge(ratio,anyK2?2:1);
+  $("pill").textContent=anyK2?(K[0].kwh>0?"Kısmen Kademe 2":"Kademe 2"):"Kademe 1";$("pill").className="pill "+(anyK2?"p2":"p1");
+  const minD=known.reduce((x,o)=>Math.min(x,o.daily),Infinity);
+  $("gnote").innerHTML=known.length?`Limitin <b>%${esc(f(ratio*100,0))}</b>’i kullanıldı`+(Number.isFinite(minD)?`<br>Kademe 1 için endeks en fazla <b>${esc(f(ilk+D*minD/(kat*kcal/9155),0))}</b>`:""):"Bu dönem için limit bilinmiyor";
+  const mx=Math.max(...months.map(o=>Math.max(o.sm3,o.lim||0)))*1.1||1;
+  $("months").innerHTML=months.map(o=>{const col=o.k===2?"var(--bad)":"var(--ok)";return `<div class="mo"><div class="mo-h"><span><b>${AYLAR[o.m]}</b> · ${o.d} gün</span><span class="pill ${o.k===2?"p2":"p1"}" style="margin:0;padding:1px 10px;font-size:13px">Kademe ${o.k}</span></div>
+    <div class="bar"><i style="width:${(o.sm3/mx*100).toFixed(1)}%;background:${col}"></i>${o.lim!=null?`<u style="left:${(o.lim/mx*100).toFixed(1)}%"></u>`:""}</div>
+    <div class="mo-f">${esc(f(o.sm3,1))} Sm³ kullanıldı${o.lim!=null?" · limit "+esc(f(o.lim,1))+" Sm³":" · limit bilinmiyor"} · ${esc(f(o.tl))} TL</div></div>`}).join("");
+  const R1=[[`<span class="dot" style="background:var(--ok)"></span>Kademe 1 · ${esc(f(K[0].kwh))} kWh`,f(K[0].tl)+" TL"],[`<span class="dot" style="background:var(--bad)"></span>Kademe 2 · ${esc(f(K[1].kwh))} kWh`,f(K[1].tl)+" TL"],["Tüketim bedeli",f(tb)+" TL","strong"],["KDV (%"+esc(f(kdv*100,0))+")",f(kdvT)+" TL"],["Fatura tutarı",f(fat)+" TL","strong"],["Önceki yuvarlama / yuvarlama",f(yuv)+" / "+f(yNow)],["Toplam ödenecek",f(od)+" TL","total"]];
+  $("rows").innerHTML=R1.map(r=>`<div${r[2]?` class="${r[2]}"`:""}><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("");
+  const R2=[["İlk okuma",fd(a)],["Son okuma",fd(b)],["İlk / son endeks",f(ilk,3)+" / "+f(son,3)],["Ölçülen hacim (m³)",f(m3)],["Düzeltme katsayısı",f(kat,5)],["Düzeltilmiş tüketim",f(duz)],["Üst ısıl değer (kcal/m³)",f(kcal,3)],["Tüketim (Sm³)",f(sm3)],["Enerji (kWh)",f(kwh)]];
+  $("rows2").innerHTML=R2.map(r=>`<div><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("");
   let ft="";
-  if(Number.isFinite(minD))ft+=`<p>Bu tarihte Kademe 1'de kalmak için son endeks en fazla <b>${esc(f(ilk+D*minD/(kat*kcal/9155),0))}</b> olmalı.</p>`;
-  if(Number.isFinite(gm)&&gm>0){const full=r2(kwh*gm);ft+=`<p>Desteksiz tüketim bedeli yaklaşık ${esc(f(full))} TL; devlet desteği yaklaşık ${esc(f(Math.max(0,full-fat)))} TL.</p>`}
+  if(Number.isFinite(gm)&&gm>0){const full=r2(kwh*gm);ft+=`<p>Desteksiz bedel yaklaşık ${esc(f(full))} TL; devlet desteği yaklaşık ${esc(f(Math.max(0,full-fat)))} TL.</p>`}
   ft+=`<p>Tahmindir; birkaç kuruş fark olabilir.</p>`;
   $("foot").innerHTML=ft;
   last={son:S.son,sonTarih:S.sonTarih,yNow};
@@ -179,6 +276,21 @@ function calc(){
 $("carry").addEventListener("click",()=>{if(!last)return;S.ilk=last.son;S.ilkTarih=last.sonTarih;S.yuv=f(-last.yNow);S.son="";fill();save();calc();const m=$("carryMsg");m.hidden=false;m.textContent="Yeni dönem başladı: ilk endeks ve tarih güncellendi.";window.scrollTo({top:0,behavior:"smooth"});$("son").focus()});
 $("reset").addEventListener("click",()=>{S=JSON.parse(JSON.stringify(DEF));fill();save();calc();$("carryMsg").hidden=true});
 calc();
+// uygulama: sadece gerçek sitede (dogalgaz.html) çalışır
+if(/dogalgaz\.html$/.test(location.pathname)){
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("dogalgaz-sw.js",{scope:"./dogalgaz"}).catch(()=>{});
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  let dismissed=false;try{dismissed=localStorage.getItem("dg-ins-x")==="1"}catch(e){}
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let deferred=null;
+  const show=()=>{if(!standalone&&!dismissed&&mobile)$("install").hidden=false};
+  if(ios){$("insTxt").textContent="Safari’de Paylaş düğmesine (□↑) dokunup “Ana Ekrana Ekle”yi seçin.";show()}
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("insBtn").hidden=false;show()});
+  $("insBtn").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("install").hidden=true});
+  $("insX").addEventListener("click",()=>{$("install").hidden=true;try{localStorage.setItem("dg-ins-x","1")}catch(e){}});
+  addEventListener("appinstalled",()=>{$("install").hidden=true});
+}
 }
 </script>
 </body>
