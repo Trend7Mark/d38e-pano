@@ -85,3 +85,21 @@ dumpsys SurfaceFlinger --list
 - İş bitince: Tango'da **Disconnect** → kabloyu çıkar → DEVICE modunu kapat ya da üniteyi yeniden başlat.
 - DEVICE modu açıkken USB1 portu bellek/CarPlay için çalışmaz.
 - Çıktılarda VIN / seri numarası varsa paylaşmadan önce kapat.
+
+## Bulgular (13 Aralık 2026, ilk ADB oturumu)
+
+Bağlantı: Telefon + OTG + USB-A/A kablo + USB1 DEVICE modu + Tango. **adbauth.key engeli yok.**
+
+| Kontrol | Sonuç |
+|---|---|
+| Üretici / cihaz | DesaySV / CT7 |
+| İşlemci / mimari | `msmnile_gvmq` → Snapdragon SA8155P, Android QNX içinde sanal makine |
+| Android | 11 (SDK 30) |
+| K2 Camera2 | 1 kamera (Back) |
+| K3 servisler | Sadece standart `media.camera` |
+| K3b HAL | ✅ `android.hardware.automotive.evs@1.0/1.1::IEvsEnumerator` ✅ `vendor.qti.automotive.qcarcam@1.0::IQcarCamera` |
+| K3c Desay servisleri | CabinLan, Dsp, VehicleDevice (IVDBus), VehicleService, Watchdog |
+| K4b paketler | `com.desaysv.ivi.vds.rvc` (geri görüş/kamera), `vds.carstate`, `materialvehicle.t19c` (3D araç modeli), `meterinteraction`, `tboxinfo`, `usbpicture` ... |
+
+**Ara sonuç:** Android tarafında EVS ve QCarCam kamera köprüleri var. 360 görüntüsüne Android'den erişim yolu mevcut.
+Açık soru: normal (sistem olmayan) bir uygulama bu köprülere SELinux/izin açısından erişebilir mi?
