@@ -115,3 +115,15 @@ Açık soru: normal (sistem olmayan) bir uygulama bu köprülere SELinux/izin a�
 
 **Yorum:** 360/RVC sistem kimliğiyle (uid 1000) çalışıyor; EVS'e o yüzden erişebiliyor. SELinux açık olduğu için normal bir uygulama EVS'e doğrudan erişemeyebilir.
 Kalan umut: Android'in gördüğü tek Camera2 kamerası (id 0) RVC'nin kullandığı görüntü mü? Normal uygulama CAMERA izniyle bu kamerayı açabilir.
+
+### Üçüncü tur
+
+| Kontrol | Sonuç |
+|---|---|
+| K5 tekrar | Yine `vehiclesetting/SettingActivity` |
+| K9 kamera 0 istemcileri | Sadece `com.desaysv.engmode` (12-12 16:32–16:37, mühendislik menüsü kamera testi) → **kamera 0 = DMS sürücü kamerası**, RVC/360 kullanmıyor |
+| K10 pencereler | iflytek ses, NavigationBar, StatusBar, vehiclesetting, `engmode/USBAuthActivity`, `engmode/MainActivity`, setting, launcher — **RVC/360 penceresi yok** |
+| K11 | Sadece alan adları görüldü, değerler okunmadı (gerek kalmadı) |
+
+**Yorum (360'ın açık olduğu teyit edilirse):** 360 görüntüsü Android pencere sisteminden geçmiyor; büyük ihtimalle `qcarcam_edrm_rvc` doğrudan ekran katmanına basıyor ya da QNX çiziyor.
+Normal bir uygulama için Camera2 yolu kapalı (kamera 0 = DMS), EVS yolu sadece sistem kimliğine açık.
