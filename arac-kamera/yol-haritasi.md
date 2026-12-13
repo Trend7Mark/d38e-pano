@@ -103,3 +103,15 @@ Bağlantı: Telefon + OTG + USB-A/A kablo + USB1 DEVICE modu + Tango. **adbauth.
 
 **Ara sonuç:** Android tarafında EVS ve QCarCam kamera köprüleri var. 360 görüntüsüne Android'den erişim yolu mevcut.
 Açık soru: normal (sistem olmayan) bir uygulama bu köprülere SELinux/izin açısından erişebilir mi?
+
+### İkinci tur
+
+| Kontrol | Sonuç |
+|---|---|
+| K5 (360 açıkken?) | `com.desaysv.vehiclesetting/.ui.activity.SettingActivity` — 360 ayrı bir Activity olarak görünmüyor (360'ın gerçekten açık olduğu teyit edilecek) |
+| K7 RVC uygulaması | `/product/app/SVVDSRvc`, **sharedUser = android.uid.system (1000)**, CAMERA izni sistemden sabit |
+| K8 SELinux | **Enforcing** |
+| K8 araçlar | `android.automotive.evs.manager@1.1`, `evs_ais_app`, `android.hardware.automotive.evs@1.1-ais`, `qcarcam_edrm_rvc`, `qcarcam_test`, `qcarcam_hidl_test` |
+
+**Yorum:** 360/RVC sistem kimliğiyle (uid 1000) çalışıyor; EVS'e o yüzden erişebiliyor. SELinux açık olduğu için normal bir uygulama EVS'e doğrudan erişemeyebilir.
+Kalan umut: Android'in gördüğü tek Camera2 kamerası (id 0) RVC'nin kullandığı görüntü mü? Normal uygulama CAMERA izniyle bu kamerayı açabilir.
