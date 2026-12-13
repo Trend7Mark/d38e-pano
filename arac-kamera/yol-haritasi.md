@@ -125,5 +125,5 @@ Kalan umut: Android'in gördüğü tek Camera2 kamerası (id 0) RVC'nin kulland�
 | K10 pencereler | iflytek ses, NavigationBar, StatusBar, vehiclesetting, `engmode/USBAuthActivity`, `engmode/MainActivity`, setting, launcher — **RVC/360 penceresi yok** |
 | K11 | Sadece alan adları görüldü, değerler okunmadı (gerek kalmadı) |
 
-**Yorum (360'ın açık olduğu teyit edilirse):** 360 görüntüsü Android pencere sisteminden geçmiyor; büyük ihtimalle `qcarcam_edrm_rvc` doğrudan ekran katmanına basıyor ya da QNX çiziyor.
+**Yorum (360 açıkken teyit edildi):** 360 görüntüsü Android pencere sisteminden geçmiyor; büyük ihtimalle `qcarcam_edrm_rvc` doğrudan ekran katmanına basıyor ya da QNX çiziyor.
 Normal bir uygulama için Camera2 yolu kapalı (kamera 0 = DMS), EVS yolu sadece sistem kimliğine açık.
